@@ -199,13 +199,18 @@
     }
   }
 
+  function arm() {
+    if (started) { return; }
+    started = true;
+    document.addEventListener('pointerdown', begin, { once: true, capture: true });
+    document.addEventListener('keydown', begin, { once: true, capture: true });
+  }
+
+  arm();
+
   LR.Audio = {
     init: function () {
-      if (!started) {
-        started = true;
-        document.addEventListener('pointerdown', begin, { once: true, capture: true });
-        document.addEventListener('keydown', begin, { once: true, capture: true });
-      }
+      arm();
       begin();
       return ctx !== null;
     },

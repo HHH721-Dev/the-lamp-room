@@ -223,14 +223,17 @@ button { font: inherit; color: inherit; }
 #stage.drawer-open .drawer-front {
   transform: translateY(30px) scaleY(.28);
   opacity: .22;
+  pointer-events: none;
 }
 
 .drawer-inside {
   opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   transition: opacity .45s ease .12s;
 }
 
-#stage.drawer-open .drawer-inside { opacity: 1; }
+#stage.drawer-open .drawer-inside { opacity: 1; visibility: visible; pointer-events: auto; }
 
 .drawer-item {
   transition: opacity .3s ease, transform .3s ease;
@@ -259,6 +262,8 @@ button { font: inherit; color: inherit; }
   transition: opacity 1.2s ease;
 }
 
+.beam { pointer-events: none; }
+
 #stage.powered .lamp-core { opacity: .3; }
 #stage.powered .lamp-glow { opacity: .26; }
 #stage.powered .beam { opacity: 0; }
@@ -274,11 +279,13 @@ button { font: inherit; color: inherit; }
 
 .door-code {
   opacity: 0;
+  visibility: hidden;
   transition: opacity .9s ease .45s;
 }
 
 #stage.lit .door-code {
   opacity: 1;
+  visibility: visible;
   animation: codePulse 2.6s ease-in-out infinite;
 }
 

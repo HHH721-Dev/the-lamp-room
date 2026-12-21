@@ -107,7 +107,7 @@
       title: 'The keeper\u2019s last entry',
       paragraphs: [
         '"The light keeps what the dark hides."',
-        'The lamp is blind without its eye. Set the lens, wake the lamp, then read the door.'
+        'The lamp is blind without its eye. Wake the lamp, set the lens, then read the door.'
       ],
       footnote: 'The ink is still tacky. Whoever wrote this left in a hurry.',
       icon: ICONS.log,
@@ -117,13 +117,13 @@
 
   function hintsFor(state) {
     var f = state.flags;
-    if (!f.noteTaken) {
-      return [
-        'Something pale is lying on the work desk, catching the desk lamp.',
-        'Read the folded note on the desk. It names the three things the drawer wants.'
-      ];
-    }
     if (!f.drawerOpen) {
+      if (!f.noteTaken) {
+        return [
+          'Something pale is lying on the work desk, catching the desk lamp.',
+          'Read the folded note on the desk. It names the three things the drawer wants.'
+        ];
+      }
       return [
         'The note asks for the dead hour, the flood mark, and the lamp\u2019s number.',
         'The clock stopped at 02:47 \u2014 use the hour, not the minute. The tide chart circles a flood mark. The brass plate on the great lamp carries a number.',
@@ -131,6 +131,13 @@
       ];
     }
     if (!f.chestOpen) {
+      if (state.inventory.indexOf('halfnote') === -1) {
+        return [
+          'The drawer is open. Look inside it.',
+          'Click the ceramic fuse and the torn half note in the open drawer to pocket them.',
+          'Take the half note from the drawer; the chest wants the years between the plaque and the calendar.'
+        ];
+      }
       return [
         'The half note says: not the year they raised me, but the years I have burned.',
         'The plaque above the door reads EST. 1871. The calendar on the wall is turned to December 2026. Subtract.',
@@ -138,6 +145,13 @@
       ];
     }
     if (!f.lampPowered) {
+      if (state.inventory.indexOf('fuse') === -1) {
+        return [
+          'The breaker box has an empty fuse socket. The open drawer held a fuse.',
+          'Click the ceramic fuse in the open drawer to pocket it, then hold it and click the breaker box.',
+          'Take the fuse from the drawer, select it in your inventory, then click the breaker box beside the lamp.'
+        ];
+      }
       return [
         'The breaker box has an empty fuse socket. The drawer held a fuse.',
         'Open your pockets, click the fuse, and hold it. Then click the breaker box.',

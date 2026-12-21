@@ -34,7 +34,7 @@ then click the great lamp to seat it. The Hint button stays quiet while you are 
 progress; once the room has been still for about 45 seconds it wakes and offers progress-aware
 nudges, including the exact code if you ask again.
 
-Keyboard: digits type into an open keypad or dial, `Enter` submits, `Backspace` clears a keypad,
+Keyboard: digits type into an open keypad or dial, `Enter` submits, `Backspace` deletes the last digit in a keypad,
 arrow keys turn the combination dial, `Escape` closes a panel. The dial wheels also turn by
 dragging, by the arrow buttons, or with the mouse wheel; a wrong code shakes the panel. All
 hotspots are focusable and respond to `Enter` or `Space` as well as the mouse.

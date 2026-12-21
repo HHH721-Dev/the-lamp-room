@@ -31,6 +31,7 @@
   }
 
   function collectDrawerItem(which) {
+    if (!state.flags.drawerOpen) { return; }
     var id = which === 'fuse' ? 'fuse' : 'halfnote';
     if (!state.hasItem(id)) {
       state.addItem(id);
@@ -73,7 +74,7 @@
     },
 
     calendar: function () {
-      ui.toast('December 2026. The storm is circled in red.');
+      ui.toast('December 2026. The storm is marked in red.');
     },
 
     plaque: function () {
@@ -120,9 +121,9 @@
 
     drawer: function () {
       if (state.flags.drawerOpen) {
-        ui.toast(state.hasItem('fuse') || state.hasItem('halfnote')
-          ? 'The drawer is open. Take what is inside.'
-          : 'The drawer is open and empty.');
+        ui.toast(state.flags.drawerLooted
+          ? 'The drawer is open and empty.'
+          : 'The drawer is open. Take what is inside.');
         return;
       }
       LR.Locks.openKeypad({

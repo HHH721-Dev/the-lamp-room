@@ -22,7 +22,26 @@
     active.feedback.className = 'feedback' + (tone ? ' ' + tone : '');
   }
 
+  function clearAuto() {
+    if (active && active.autoTimer) {
+      window.clearTimeout(active.autoTimer);
+      active.autoTimer = null;
+    }
+  }
+
+  function scheduleAutoSubmit() {
+    if (!active) { return; }
+    clearAuto();
+    var ticket = active;
+    active.autoTimer = window.setTimeout(function () {
+      if (active !== ticket) { return; }
+      ticket.autoTimer = null;
+      submitKeypad();
+    }, 160);
+  }
+
   function close() {
+    clearAuto();
     if (keyHandler) {
       document.removeEventListener('keydown', keyHandler);
       keyHandler = null;
@@ -49,15 +68,16 @@
 
   function successThenClose(callback) {
     if (!active) { return; }
-    active.solved = true;
+    var solvedActive = active;
+    solvedActive.solved = true;
     LR.Audio.play('success');
-    setFeedback(active.successText || 'The lock gives way.', 'good');
-    var panel = active.panel;
+    setFeedback(solvedActive.successText || 'The lock gives way.', 'good');
+    var panel = solvedActive.panel;
     panel.style.transition = 'transform .45s ease, opacity .45s ease';
     panel.style.transform = 'translateY(-8px) scale(1.015)';
     panel.style.opacity = '.5';
     var done = function () {
-      close();
+      if (active === solvedActive) { close(); }
       if (callback) { callback(); }
     };
     window.setTimeout(done, 620);
@@ -65,24 +85,25 @@
 
   function fail(message) {
     if (!active) { return; }
+    var failedActive = active;
     LR.Audio.play('error');
     setFeedback(message || 'Nothing gives.', 'bad');
-    var display = active.panel.querySelector('.display');
+    var display = failedActive.panel.querySelector('.display');
     if (display) {
       display.classList.add('bad');
       window.setTimeout(function () { display.classList.remove('bad'); }, 420);
     }
-    var panel = active.panel;
+    var panel = failedActive.panel;
     if (panel) {
       panel.classList.remove('bad');
       void panel.offsetWidth;
       panel.classList.add('bad');
       window.setTimeout(function () { panel.classList.remove('bad'); }, 460);
     }
-    if (active.kind === 'keypad') {
+    if (failedActive.kind === 'keypad') {
       window.setTimeout(function () {
-        if (!active || active.solved) { return; }
-        active.value = '';
+        if (active !== failedActive || failedActive.solved) { return; }
+        failedActive.value = '';
         renderKeypad();
       }, 430);
     }
@@ -99,6 +120,7 @@
 
   function submitKeypad() {
     if (!active || active.kind !== 'keypad' || active.solved) { return; }
+    clearAuto();
     if (active.dead) {
       LR.Audio.play('error');
       setFeedback('No power. The great lamp has to burn first.', 'bad');
@@ -121,6 +143,7 @@
       value: '',
       dead: Boolean(options.dead),
       solved: false,
+      autoTimer: null,
       onSubmit: options.onSubmit,
       onSolved: options.onSolved,
       onChange: options.onChange,
@@ -161,6 +184,7 @@
         LR.Audio.play('tick');
         var key = button.getAttribute('data-key');
         if (key === 'clear') {
+          clearAuto();
           active.value = '';
           renderKeypad();
           setFeedback('');
@@ -172,7 +196,7 @@
           active.value += key;
           renderKeypad();
           if (active.value.length === options.length) {
-            window.setTimeout(submitKeypad, 160);
+            scheduleAutoSubmit();
           }
         }
       });
@@ -184,6 +208,7 @@
       if (event.key === 'Enter') { event.preventDefault(); submitKeypad(); return; }
       if (event.key === 'Backspace') {
         event.preventDefault();
+        clearAuto();
         active.value = active.value.slice(0, -1);
         renderKeypad();
         return;
@@ -195,7 +220,7 @@
           active.value += event.key;
           renderKeypad();
           if (active.value.length === options.length) {
-            window.setTimeout(submitKeypad, 160);
+            scheduleAutoSubmit();
           }
         }
       }

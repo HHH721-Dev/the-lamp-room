@@ -444,6 +444,7 @@
       refs.note.classList.add('taken');
       refs.note.style.pointerEvents = 'none';
       refs.note.setAttribute('tabindex', '-1');
+      refs.note.setAttribute('aria-hidden', 'true');
     }
 
     function takeDrawerItem(which) {
@@ -452,6 +453,7 @@
       el.classList.add('taken');
       el.style.pointerEvents = 'none';
       el.setAttribute('tabindex', '-1');
+      el.setAttribute('aria-hidden', 'true');
     }
 
     function setLampOn(on) {
