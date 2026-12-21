@@ -28,6 +28,17 @@
     return out;
   }
 
+  function radialLines(cx, cy, r1, r2, count, color, width, opacity) {
+    var out = '';
+    for (var i = 0; i < count; i++) {
+      var a = (Math.PI * 2 * i) / count;
+      out += '<line x1="' + (cx + Math.cos(a) * r1).toFixed(1) + '" y1="' + (cy + Math.sin(a) * r1).toFixed(1) +
+        '" x2="' + (cx + Math.cos(a) * r2).toFixed(1) + '" y2="' + (cy + Math.sin(a) * r2).toFixed(1) +
+        '" stroke="' + color + '" stroke-width="' + width + '" opacity="' + opacity + '"/>';
+    }
+    return out;
+  }
+
   function defs() {
     return '' +
       '<defs>' +
@@ -59,6 +70,8 @@
       '<stop offset="0" stop-color="#fffbe8"/><stop offset=".28" stop-color="#ffe09a"/><stop offset=".66" stop-color="#ffab3d" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="deskGlow" cx="50%" cy="50%" r="50%">' +
       '<stop offset="0" stop-color="#ffd28b" stop-opacity=".55"/><stop offset="1" stop-color="#ffb050" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#ffd27c" stop-opacity=".5"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".22"/><stop offset="1" stop-color="#ff9b2f" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">' +
       '<stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".65" stop-color="#ffc265" stop-opacity=".18"/><stop offset="1" stop-color="#ffc265" stop-opacity="0"/></linearGradient>' +
       '<linearGradient id="doorLight" x1="0" y1="0" x2="0" y2="1">' +
@@ -253,36 +266,36 @@
     return '' +
       '<g aria-hidden="true">' +
       '<ellipse cx="842" cy="455" rx="96" ry="14" fill="#070505" opacity=".7"/>' +
-      '<rect x="782" y="432" width="120" height="22" rx="4" fill="url(#brassDark)" stroke="#2b1b0c" stroke-width="1.4"/>' +
-      '<rect x="812" y="372" width="60" height="66" fill="url(#woodFront)" stroke="#1c110b" stroke-width="1.4"/>' +
-      '<rect x="804" y="366" width="76" height="10" rx="3" fill="url(#brass)" stroke="#3d2810" stroke-width="1"/>' +
-      '<path d="M790 432 L790 336" stroke="#6f4a1c" stroke-width="10" stroke-linecap="round"/>' +
-      '<path d="M894 432 L894 336" stroke="#6f4a1c" stroke-width="10" stroke-linecap="round"/>' +
-      '<path d="M808 432 L876 432" stroke="#c49a52" stroke-width="1" opacity=".4"/>' +
+      '<rect x="770" y="432" width="144" height="26" rx="5" fill="url(#brassDark)" stroke="#2b1b0c" stroke-width="1.6"/>' +
+      '<rect x="786" y="438" width="112" height="6" rx="3" fill="#c49a52" opacity=".35"/>' +
+      '<rect x="808" y="368" width="68" height="70" fill="url(#brassDark)" stroke="#1c110b" stroke-width="1.6"/>' +
+      '<path d="M820 372 V434 M842 372 V434 M864 372 V434" stroke="#3d2810" stroke-width="1.2" opacity=".6"/>' +
+      '<rect x="798" y="362" width="88" height="12" rx="4" fill="url(#brass)" stroke="#3d2810" stroke-width="1"/>' +
+      '<path d="M786 432 L786 330" stroke="#6f4a1c" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M898 432 L898 330" stroke="#6f4a1c" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M803 432 L881 432" stroke="#c49a52" stroke-width="1" opacity=".4"/>' +
       '</g>' +
-      '<g class="obj" data-action="lamp" tabindex="0" role="button" aria-label="The great lighthouse lamp, cold and dark, with a brass plate reading Lamp No. 7">' +
-      '<circle class="lamp-glow" cx="842" cy="252" r="168" fill="url(#lampGlow)"/>' +
-      '<circle cx="842" cy="252" r="108" fill="#1a120b" stroke="#4c3112" stroke-width="5"/>' +
-      '<circle cx="842" cy="252" r="101" fill="url(#brassDark)" stroke="#2b1b0c" stroke-width="2"/>' +
-      '<circle cx="842" cy="252" r="89" fill="url(#lampGlass)" stroke="#8a6128" stroke-width="5"/>' +
-      '<circle cx="842" cy="252" r="75" fill="none" stroke="#d9b36b" stroke-width="1.4" opacity=".28"/>' +
-      '<circle cx="842" cy="252" r="59" fill="none" stroke="#d9b36b" stroke-width="1.4" opacity=".25"/>' +
-      '<circle cx="842" cy="252" r="43" fill="none" stroke="#e6c47f" stroke-width="1.4" opacity=".22"/>' +
-      '<circle cx="842" cy="252" r="27" fill="none" stroke="#f0d291" stroke-width="1.4" opacity=".2"/>' +
-      '<path d="M842 163 L842 341 M753 252 L931 252" stroke="#e6c47f" stroke-width="1" opacity=".12"/>' +
-      '<g stroke="#d9b36b" stroke-width="1" opacity=".14">' +
-      '<path d="M842 166 L842 338"/><path d="M756 252 L928 252"/>' +
-      '<path d="M781 191 L903 313"/><path d="M903 191 L781 313"/>' +
-      '</g>' +
-      '<rect x="832" y="226" width="20" height="52" rx="4" fill="#2a1c0e" stroke="#8a6128" stroke-width="1.4"/>' +
-      '<circle cx="842" cy="252" r="7" fill="#1a1008" stroke="#b98638" stroke-width="1"/>' +
-      '<path d="M778 198 Q800 154 842 148 Q884 154 906 198 L894 202 Q876 166 842 162 Q808 166 790 202 Z" fill="url(#brassDark)" stroke="#2b1b0c" stroke-width="2"/>' +
-      '<circle cx="842" cy="142" r="5" fill="url(#brass)" stroke="#3d2810" stroke-width="1"/>' +
-      '<circle class="lamp-core" cx="842" cy="252" r="48" fill="url(#coreGlow)"/>' +
-      '<circle class="lamp-core" cx="842" cy="252" r="13" fill="#fffbdc"/>' +
-      '<path d="M842 163 L842 341" stroke="#d9b36b" stroke-width="2" opacity=".25"/>' +
-      '<circle cx="842" cy="252" r="108" fill="none" stroke="#c49a52" stroke-width="2" stroke-dasharray="4 8" opacity=".4"/>' +
-      rivets(842, 252, 103, 14, 2.4, '#b98638') +
+      '<g class="obj" data-action="lamp" tabindex="0" role="button" aria-label="The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7">' +
+      '<circle class="lamp-glow" cx="842" cy="252" r="184" fill="url(#lampGlow)"/>' +
+      '<circle cx="842" cy="252" r="112" fill="#1a120b" stroke="#4c3112" stroke-width="6"/>' +
+      '<circle cx="842" cy="252" r="103" fill="url(#brass)" stroke="#2b1b0c" stroke-width="2"/>' +
+      '<circle cx="842" cy="252" r="93" fill="url(#brassDark)" stroke="#2b1b0c" stroke-width="2"/>' +
+      '<circle cx="842" cy="252" r="86" fill="url(#lampGlass)" stroke="#e0b56b" stroke-width="3"/>' +
+      radialLines(842, 252, 32, 85, 32, '#f0d291', 1, '.11') +
+      '<circle cx="842" cy="252" r="72" fill="none" stroke="#e6c47f" stroke-width="1.6" opacity=".35"/>' +
+      '<circle cx="842" cy="252" r="56" fill="none" stroke="#f0d291" stroke-width="1.6" opacity=".32"/>' +
+      '<circle cx="842" cy="252" r="40" fill="none" stroke="#ffe0a0" stroke-width="1.6" opacity=".28"/>' +
+      '<circle cx="842" cy="252" r="26" fill="#120b07" stroke="url(#brass)" stroke-width="4"/>' +
+      '<rect x="833" y="226" width="18" height="52" rx="4" fill="#2a1c0e" stroke="#b98638" stroke-width="1.4"/>' +
+      '<path d="M770 216 Q788 178 820 166" fill="none" stroke="#ffe6ad" stroke-width="3" stroke-linecap="round" opacity=".24"/>' +
+      '<path d="M774 228 Q784 198 802 182" fill="none" stroke="#ffe6ad" stroke-width="1.5" stroke-linecap="round" opacity=".2"/>' +
+      '<path d="M758 216 Q760 156 842 132 Q924 156 926 216 L906 220 Q900 170 842 156 Q784 170 778 220 Z" fill="url(#brassDark)" stroke="#2b1b0c" stroke-width="2.4"/>' +
+      '<path d="M770 204 Q778 166 842 146" fill="none" stroke="#f0cd82" stroke-width="1.4" opacity=".35"/>' +
+      '<circle cx="842" cy="126" r="6" fill="url(#brass)" stroke="#3d2810" stroke-width="1"/>' +
+      '<circle class="lamp-core" cx="842" cy="252" r="52" fill="url(#coreGlow)"/>' +
+      '<circle class="lamp-core" cx="842" cy="252" r="14" fill="#fffbdc"/>' +
+      '<circle cx="842" cy="252" r="106" fill="none" stroke="#c49a52" stroke-width="2" stroke-dasharray="4 8" opacity=".45"/>' +
+      rivets(842, 252, 106, 16, 2.4, '#b98638') +
       '<rect x="786" y="426" width="112" height="23" rx="3" fill="url(#brass)" stroke="#3d2810" stroke-width="1.3"/>' +
       '<text x="842" y="441.5" text-anchor="middle" font-family="Courier New, monospace" font-size="8.6" letter-spacing="1.4" fill="#2c1d0d">LAMP No. 7</text>' +
       '<circle class="glint" cx="912" cy="186" r="2.2" fill="#ffe6ad"/>' +
@@ -346,6 +359,7 @@
       '<ellipse cx="962" cy="484" rx="70" ry="25" fill="#140c07" opacity=".94"/>' +
       '<rect x="926" y="470" width="72" height="13" rx="6" fill="#7a3328" transform="rotate(-7 962 476)"/>' +
       '<rect x="956" y="469" width="8" height="14" rx="2" fill="#d9a94f" opacity=".82" transform="rotate(-7 962 476)"/>' +
+      '<circle cx="962" cy="472" r="12" fill="#bfe0dd" stroke="#b98638" stroke-width="4" opacity=".8"/>' +
       '<ellipse cx="962" cy="478" rx="58" ry="18" fill="#ffb347" opacity=".2" filter="url(#softGlow)"/>' +
       '</g>' +
       '</g>';
@@ -402,6 +416,7 @@
       '<g aria-hidden="true">' +
       '<path d="M490 600 Q640 570 790 600" fill="none" stroke="#332217" stroke-width="2" opacity=".5"/>' +
       '<ellipse cx="962" cy="614" rx="78" ry="9" fill="#0b0705" opacity=".5"/>' +
+      '<ellipse class="floor-glow" cx="900" cy="606" rx="330" ry="58" fill="url(#floorGlow)"/>' +
       '<path d="M0 600 H1280" stroke="#0a0705" stroke-width="4" opacity=".7"/>' +
       '</g>';
   }
@@ -422,6 +437,7 @@
       ],
       doorDisplay: svg.querySelector('#door-display text')
     };
+    refs.lamp = svg.querySelector('[data-action="lamp"]');
 
     function takeNote() {
       if (!refs.note) { return; }
@@ -441,6 +457,21 @@
     function setLampOn(on) {
       var stage = svg.closest('#stage');
       if (stage) { stage.classList.toggle('lit', Boolean(on)); }
+      if (refs.lamp) {
+        refs.lamp.setAttribute('aria-label', on
+          ? 'The great lighthouse lamp, blazing, its beam falling on the door'
+          : 'The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7');
+      }
+    }
+
+    function setLampPowered(on) {
+      var stage = svg.closest('#stage');
+      if (stage) { stage.classList.toggle('powered', Boolean(on)); }
+      if (refs.lamp && !(stage && stage.classList.contains('lit'))) {
+        refs.lamp.setAttribute('aria-label', on
+          ? 'The great lighthouse lamp, burning dimly without its lens'
+          : 'The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7');
+      }
     }
 
     function setOpen(which, on) {
@@ -467,6 +498,7 @@
       takeNote: takeNote,
       takeDrawerItem: takeDrawerItem,
       setLampOn: setLampOn,
+      setLampPowered: setLampPowered,
       openDrawer: function (on) { setOpen('drawer', on); },
       openChest: function (on) { setOpen('chest', on); },
       openDoor: function (on) { setOpen('door', on); },

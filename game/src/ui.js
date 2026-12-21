@@ -25,6 +25,7 @@
     var toastTimer = null;
     var timerHandle = null;
     var cardEsc = null;
+    var seenItems = {};
 
     function toast(text, duration) {
       if (!text) { return; }
@@ -43,7 +44,7 @@
     }
 
     function renderInventory() {
-      var slots = 4;
+      var slots = Math.max(5, state.inventory.length);
       var html = '';
       for (var i = 0; i < slots; i++) {
         var id = state.inventory[i];
@@ -54,12 +55,14 @@
         var item = LR.PUZZLES.items[id];
         if (!item) { continue; }
         var selected = state.selected === id;
-        html += '<button class="slot filled' + (selected ? ' selected' : '') + '" type="button" data-item="' + id + '"' +
+        var fresh = !seenItems[id];
+        html += '<button class="slot filled' + (selected ? ' selected' : '') + (fresh ? ' pop' : '') + '" type="button" data-item="' + id + '"' +
           ' aria-label="' + esc(item.name) + (selected ? ', held' : '') + '" title="' + esc(item.name) + '">' +
           item.icon +
           '<span class="slot-name">' + esc(item.name) + '</span>' +
           '</button>';
       }
+      state.inventory.forEach(function (id) { seenItems[id] = true; });
       inventoryEl.innerHTML = html;
       inventoryEl.querySelectorAll('[data-item]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -100,14 +103,22 @@
       if (focusTarget) { focusTarget.focus({ preventScroll: true }); }
     }
 
-    function holdFuse() {
-      state.select(state.selected === 'fuse' ? null : 'fuse');
+    function holdItem(id) {
+      var item = LR.PUZZLES.items[id];
+      if (!item || !item.usable) { return; }
+      state.select(state.selected === id ? null : id);
       closeCard();
       renderInventory();
-      if (state.selected === 'fuse') {
-        toast('Fuse in hand. Click the breaker box beside the great lamp.');
+      if (state.selected === id) {
+        if (id === 'fuse') {
+          toast('Fuse in hand. Click the breaker box beside the great lamp.');
+        } else if (id === 'lens') {
+          toast('Lens in hand. Click the great lamp to seat it.');
+        } else {
+          toast(item.name + ' in hand.');
+        }
       } else {
-        toast('The fuse goes back into your pocket.');
+        toast('The ' + item.name.toLowerCase() + ' goes back into your pocket.');
       }
     }
 
@@ -119,8 +130,9 @@
       }).join('');
       var actions;
       if (item.usable) {
+        var holdLabel = state.selected === id ? 'Put it back' : 'Hold the ' + item.name.toLowerCase();
         actions =
-          '<button class="paper-btn" type="button" data-hold>' + (state.selected === id ? 'Put it back' : 'Hold the fuse') + '</button>' +
+          '<button class="paper-btn" type="button" data-hold>' + holdLabel + '</button>' +
           '<button class="paper-btn quiet" type="button" data-close>Close</button>';
       } else {
         actions = '<button class="paper-btn" type="button" data-close>Tuck it away</button>';
@@ -136,7 +148,7 @@
         '</article>';
       openCard(html, function (card) {
         var hold = card.querySelector('[data-hold]');
-        if (hold) { hold.addEventListener('click', holdFuse); }
+        if (hold) { hold.addEventListener('click', function () { holdItem(id); }); }
       });
     }
 

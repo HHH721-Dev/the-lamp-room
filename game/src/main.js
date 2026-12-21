@@ -20,6 +20,16 @@
     ui.setObjective(LR.PUZZLES.objectiveFor(state.flags));
   }
 
+  function refreshHintButton() {
+    var button = document.getElementById('hint-btn');
+    if (!button || !state) { return; }
+    var ready = state.isStalled() || state.hintStep > 0;
+    button.classList.toggle('ready', ready);
+    button.setAttribute('title', ready
+      ? 'Ask the lamp for a nudge'
+      : 'Hints wake once the room has been still for a moment');
+  }
+
   function collectDrawerItem(which) {
     var id = which === 'fuse' ? 'fuse' : 'halfnote';
     if (!state.hasItem(id)) {
@@ -34,6 +44,7 @@
         ui.toast('Half a note, torn along the fold. The other half is gone.');
         ui.openItem('halfnote');
       }
+      state.markProgress();
       if (state.hasItem('fuse') && state.hasItem('halfnote')) {
         state.setFlag('drawerLooted', true);
       }
@@ -76,8 +87,34 @@
     lamp: function () {
       if (state.flags.lampOn) {
         ui.toast('The lens is warm. The beam holds steady on the door.');
+        return;
+      }
+      if (!state.flags.lampPowered) {
+        if (state.isSelected('lens')) {
+          ui.toast('The lamp is cold. It needs power before the lens.');
+        } else {
+          ui.toast('The great lamp is cold and dark. Its lens socket is empty. A brass plate reads LAMP No. 7.');
+        }
+        return;
+      }
+      if (state.isSelected('lens')) {
+        state.removeItem('lens');
+        state.select(null);
+        ui.renderInventory();
+        state.setFlag('lampOn', true);
+        scene.setLampOn(true);
+        scene.setDoorDisplay('\u00b7 \u00b7 \u00b7', false);
+        LR.Audio.play('lens');
+        ui.toast('The lens clicks home. The light gathers, sharpens, and writes three numbers on the door.');
+        refreshObjective();
+        window.setTimeout(function () { rain.flash(); }, 500);
+        return;
+      }
+      if (state.hasItem('lens')) {
+        LR.Audio.play('click');
+        ui.toast('The lamp burns, but the beam is scattered. Click the lens in your pocket, hold it, then click the lamp.');
       } else {
-        ui.toast('The great lamp is cold and dark. A brass plate reads LAMP No. 7.');
+        ui.toast('The lamp burns dimly, its beam scattering without a lens.');
       }
     },
 
@@ -119,7 +156,7 @@
 
     chest: function () {
       if (state.flags.chestOpen) {
-        ui.toast('The chest is open. The keeper\u2019s log is already in your pocket.');
+        ui.toast('The chest is open and empty.');
         return;
       }
       LR.Locks.openDial({
@@ -137,9 +174,10 @@
           scene.openChest(true);
           scene.showChestCode(LR.PUZZLES.codes.chest);
           state.addItem('log');
+          state.addItem('lens');
           ui.renderInventory();
           LR.Audio.play('chest');
-          ui.toast('The lid lifts. Inside: the keeper\u2019s last log, its ink still tacky.');
+          ui.toast('The lid lifts. Inside: the keeper\u2019s last log and a brass-rimmed lens.');
           refreshObjective();
           window.setTimeout(function () { ui.openItem('log'); }, 520);
         }
@@ -149,6 +187,10 @@
     breaker: function () {
       if (state.flags.lampOn) {
         ui.toast('The breaker hums. The lamp draws a steady thirty amps.');
+        return;
+      }
+      if (state.flags.lampPowered) {
+        ui.toast('The breaker hums. The lamp glows, but its beam is still thin and scattered.');
         return;
       }
       if (!state.hasItem('fuse')) {
@@ -164,11 +206,11 @@
       state.removeItem('fuse');
       state.select(null);
       ui.renderInventory();
-      state.setFlag('lampOn', true);
-      scene.setLampOn(true);
+      state.setFlag('lampPowered', true);
+      scene.setLampPowered(true);
       scene.setDoorDisplay('\u00b7 \u00b7 \u00b7', false);
       LR.Audio.play('power');
-      ui.toast('The fuse snaps in. Somewhere above, the great lamp wakes.');
+      ui.toast('The fuse snaps in. The great lamp hums and glows, but its light is thin and scattered.');
       refreshObjective();
       window.setTimeout(function () { rain.flash(); }, 850);
     },
@@ -182,7 +224,9 @@
         LR.Locks.openKeypad({
           kicker: 'Lock III \u00b7 the last door',
           title: 'Door Keypad',
-          note: 'The display is dark. The keys are cold.',
+          note: state.flags.lampPowered
+            ? 'The display is dark. The lamp\u2019s beam is too scattered to read.'
+            : 'The display is dark. The keys are cold.',
           length: 3,
           dead: true,
           onSubmit: function () { return { ok: false, message: 'No power.' }; }
@@ -245,8 +289,16 @@
   function bindHud() {
     document.getElementById('hint-btn').addEventListener('click', function () {
       LR.Locks.close();
+      if (!state.isStalled() && state.hintStep === 0) {
+        LR.Audio.play('click');
+        ui.toast('Let the room speak first. Look around for a moment.');
+        return;
+      }
       ui.showHint();
     });
+
+    refreshHintButton();
+    window.setInterval(refreshHintButton, 1000);
 
     document.getElementById('sound-btn').addEventListener('click', function () {
       LR.Audio.init();
@@ -285,6 +337,7 @@
       scene: scene,
       ui: ui,
       actions: actions,
+      refreshHintButton: refreshHintButton,
       collectDrawerItem: collectDrawerItem,
       refreshObjective: refreshObjective
     };

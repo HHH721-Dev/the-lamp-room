@@ -161,6 +161,12 @@
       burst(0.5, 2400, 0.05, 0.1);
       startHum();
     },
+    lens: function () {
+      tone(1320, 0.12, { type: 'sine', gain: 0.07 });
+      tone(1760, 0.22, { type: 'sine', gain: 0.045, delay: 0.05 });
+      chime([392, 523.25, 659.25], 0.13, 0.07);
+      tone(62, 0.9, { type: 'sine', gain: 0.08, delay: 0.1 });
+    },
     door: function () {
       tone(90, 0.9, { type: 'sawtooth', gain: 0.06, to: 48 });
       burst(0.8, 420, 0.08, 0.2);

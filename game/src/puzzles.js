@@ -29,6 +29,14 @@
       '<rect x="34" y="30" width="10" height="30" rx="3" fill="#b98a3f" stroke="#6d4c21" stroke-width="2"/>' +
       '<rect x="76" y="30" width="10" height="30" rx="3" fill="#b98a3f" stroke="#6d4c21" stroke-width="2"/>' +
       '<path d="M48 34v22M60 34v22M72 34v22" stroke="#a89271" stroke-width="1.5" opacity=".7"/></svg>',
+    lens:
+      '<svg viewBox="0 0 120 90" aria-hidden="true">' +
+      '<circle cx="60" cy="45" r="27" fill="#bfe0dd" stroke="#b98638" stroke-width="7"/>' +
+      '<circle cx="60" cy="45" r="19" fill="none" stroke="#7fb3ac" stroke-width="1.5" opacity=".6"/>' +
+      '<circle cx="60" cy="45" r="10" fill="none" stroke="#e8f4f0" stroke-width="1.5" opacity=".65"/>' +
+      '<path d="M44 32 Q50 24 60 22" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M60 72 l0 8" stroke="#b98638" stroke-width="5" stroke-linecap="round"/>' +
+      '</svg>',
     log:
       '<svg viewBox="0 0 120 90" aria-hidden="true">' +
       '<path d="M24 20c0-4 4-6 8-6h58v58H32c-4 0-8-2-8-6z" fill="#5b3a22" stroke="#2e1c11" stroke-width="2"/>' +
@@ -79,6 +87,19 @@
       icon: ICONS.fuse,
       usable: true
     },
+    lens: {
+      key: 'lens',
+      name: 'Lens',
+      kicker: 'From the sea chest',
+      title: 'The lamp\u2019s brass-rimmed lens',
+      paragraphs: [
+        'A thick, cold glass lens in a brass ring. It is exactly the size of the empty eye in the great lamp.',
+        'The lamp will burn without it, but the beam will not focus.'
+      ],
+      footnote: 'Hold it, then click the great lamp.',
+      icon: ICONS.lens,
+      usable: true
+    },
     log: {
       key: 'log',
       name: 'Log',
@@ -86,7 +107,7 @@
       title: 'The keeper\u2019s last entry',
       paragraphs: [
         '"The light keeps what the dark hides."',
-        'Relight the lamp. Then read the door.'
+        'The lamp is blind without its eye. Set the lens, wake the lamp, then read the door.'
       ],
       footnote: 'The ink is still tacky. Whoever wrote this left in a hurry.',
       icon: ICONS.log,
@@ -116,11 +137,18 @@
         'Chest combination: 1 \u00b7 5 \u00b7 5.'
       ];
     }
-    if (!f.lampOn) {
+    if (!f.lampPowered) {
       return [
         'The breaker box has an empty fuse socket. The drawer held a fuse.',
         'Open your pockets, click the fuse, and hold it. Then click the breaker box.',
         'Select the fuse in your inventory, then click the breaker box beside the lamp.'
+      ];
+    }
+    if (!f.lampOn) {
+      return [
+        'The lamp burns, but its light is scattered and thin. It has no eye.',
+        'The sea chest held a brass-rimmed lens. Click it in your pockets and hold it, then click the great lamp.',
+        'Select the lens in your inventory, then click the great lamp to seat it.'
       ];
     }
     if (!f.doorOpen) {
@@ -136,7 +164,8 @@
   function objectiveFor(flags) {
     if (flags.doorOpen) { return 'The door is open. The light is kept.'; }
     if (flags.lampOn) { return 'The beam writes <strong>three numbers</strong> on the door. Read them.'; }
-    if (flags.chestOpen) { return 'The log says the light keeps what the dark hides. Find the fuse.'; }
+    if (flags.lampPowered) { return 'The lamp burns dimly. It needs its <strong>lens</strong>.'; }
+    if (flags.chestOpen) { return 'A lens and a log. Power the lamp, then fit its <strong>eye</strong>.'; }
     if (flags.drawerOpen) { return 'Half a note and a fuse. The chest listens to <strong>years</strong>.'; }
     if (flags.noteTaken) { return 'The note names the <strong>dead hour</strong>, the <strong>flood mark</strong>, and the <strong>lamp\u2019s number</strong>.'; }
     return 'The main lamp is dead. Relight it before the ship reaches the rocks.';

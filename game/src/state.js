@@ -14,13 +14,15 @@
         drawerOpen: false,
         drawerLooted: false,
         chestOpen: false,
+        lampPowered: false,
         lampOn: false,
         doorOpen: false,
         won: false
       },
       hintStep: 0,
       hintsUsed: 0,
-      startedAt: Date.now()
+      startedAt: Date.now(),
+      progressAt: Date.now()
     };
 
     function hasItem(id) {
@@ -48,9 +50,20 @@
 
     function setFlag(name, value) {
       state.flags[name] = value;
-      if (name === 'drawerOpen' || name === 'chestOpen' || name === 'lampOn') {
-        state.hintStep = 0;
+      if (value && (name === 'noteTaken' || name === 'drawerOpen' || name === 'chestOpen' ||
+          name === 'lampPowered' || name === 'lampOn' || name === 'doorOpen')) {
+        markProgress();
       }
+    }
+
+    function markProgress() {
+      state.progressAt = Date.now();
+      state.hintStep = 0;
+    }
+
+    function isStalled(stallMs) {
+      var wait = typeof stallMs === 'number' ? stallMs : 45000;
+      return Date.now() - state.progressAt >= wait;
     }
 
     function elapsed() {
@@ -77,6 +90,8 @@
       select: select,
       isSelected: function (id) { return state.selected === id; },
       setFlag: setFlag,
+      markProgress: markProgress,
+      isStalled: isStalled,
       elapsed: elapsed,
       nextHint: nextHint
     };

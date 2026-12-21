@@ -259,6 +259,10 @@ button { font: inherit; color: inherit; }
   transition: opacity 1.2s ease;
 }
 
+#stage.powered .lamp-core { opacity: .3; }
+#stage.powered .lamp-glow { opacity: .26; }
+#stage.powered .beam { opacity: 0; }
+
 #stage.lit .lamp-core { opacity: 1; }
 #stage.lit .lamp-glow { opacity: .9; }
 #stage.lit .beam { opacity: .82; animation: beamBreathe 6s ease-in-out infinite; }
@@ -302,10 +306,13 @@ button { font: inherit; color: inherit; }
 #stage.door-open .doorway-light { opacity: 1; }
 
 .power-led { transition: fill .5s ease, filter .5s ease; }
-#stage.lit .power-led { fill: #8dffb0; filter: drop-shadow(0 0 5px #6dff96); }
+#stage.powered .power-led { fill: #8dffb0; filter: drop-shadow(0 0 5px #6dff96); }
 
 .breaker-fuse { opacity: 0; transition: opacity .4s ease; }
-#stage.lit .breaker-fuse { opacity: 1; }
+#stage.powered .breaker-fuse { opacity: 1; }
+
+.floor-glow { opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+#stage.lit .floor-glow { opacity: .55; }
 
 /* ---------- HUD ---------- */
 
@@ -390,6 +397,11 @@ button { font: inherit; color: inherit; }
 }
 
 .hud-btn:active { transform: translateY(1px); }
+.hud-btn.ready {
+  border-color: var(--gold-hi);
+  color: #ffe9c0;
+  box-shadow: 0 0 14px rgba(244, 190, 95, .22);
+}
 .hud-btn.icon { letter-spacing: .08em; text-transform: none; }
 .hud-btn.muted { color: #877a66; border-color: rgba(150, 120, 70, .26); }
 
@@ -481,6 +493,14 @@ button { font: inherit; color: inherit; }
   border-color: var(--gold-hi);
   box-shadow: 0 0 0 1px rgba(244, 212, 142, .35), 0 0 18px rgba(244, 190, 95, .28);
   background: linear-gradient(180deg, rgba(112, 76, 34, .55), rgba(0, 0, 0, .3));
+}
+
+.slot.pop { animation: slotPop .5s cubic-bezier(.2, .9, .2, 1); }
+
+@keyframes slotPop {
+  0% { transform: scale(.55) translateY(8px); opacity: .15; }
+  60% { transform: scale(1.1) translateY(-2px); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 
 .slot svg { width: 30px; height: 28px; display: block; }
@@ -661,6 +681,17 @@ button { font: inherit; color: inherit; }
 .display.good span { color: #d6ffcf; border-color: #6f9a54; text-shadow: 0 0 14px rgba(140, 255, 140, .4); }
 .display.bad { animation: shake .38s ease; }
 
+.panel.bad { animation: panelShake .42s ease; }
+
+@keyframes panelShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  32% { transform: translateX(7px); }
+  48% { transform: translateX(-5px); }
+  64% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-7px); }
@@ -755,6 +786,14 @@ button { font: inherit; color: inherit; }
   border-radius: 5px;
   background: linear-gradient(180deg, #0a0806, #1b120b 50%, #0a0806);
   box-shadow: inset 0 0 18px #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.dial .wheel.dragging {
+  cursor: grabbing;
+  border-color: var(--gold-hi);
 }
 
 .dial .wheel::before,

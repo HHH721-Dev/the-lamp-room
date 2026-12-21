@@ -72,6 +72,13 @@
       display.classList.add('bad');
       window.setTimeout(function () { display.classList.remove('bad'); }, 420);
     }
+    var panel = active.panel;
+    if (panel) {
+      panel.classList.remove('bad');
+      void panel.offsetWidth;
+      panel.classList.add('bad');
+      window.setTimeout(function () { panel.classList.remove('bad'); }, 460);
+    }
     if (active.kind === 'keypad') {
       window.setTimeout(function () {
         if (!active || active.solved) { return; }
@@ -272,11 +279,40 @@
     active.dials.forEach(function (dial, index) {
       dial.querySelector('[data-dir="up"]').addEventListener('click', function () { nudge(index, 1); });
       dial.querySelector('[data-dir="down"]').addEventListener('click', function () { nudge(index, -1); });
-      dial.querySelector('.wheel').addEventListener('click', function () {
+      var wheel = dial.querySelector('.wheel');
+      var drag = null;
+      wheel.addEventListener('pointerdown', function (event) {
+        if (!active || active.solved || event.button > 0) { return; }
+        event.preventDefault();
+        active.focus = index;
+        renderDial();
+        drag = { id: event.pointerId, startY: event.clientY, lastSteps: 0 };
+        wheel.classList.add('dragging');
+        try { wheel.setPointerCapture(event.pointerId); } catch (err) { /* older browsers */ }
+      });
+      wheel.addEventListener('pointermove', function (event) {
+        if (!drag || event.pointerId !== drag.id) { return; }
+        var steps = Math.trunc((drag.startY - event.clientY) / 16);
+        if (steps !== drag.lastSteps) {
+          nudge(index, steps - drag.lastSteps);
+          drag.lastSteps = steps;
+        }
+      });
+      function endDrag(event) {
+        if (!drag || (event && event.pointerId !== drag.id)) { return; }
+        var id = drag.id;
+        drag = null;
+        wheel.classList.remove('dragging');
+        try { wheel.releasePointerCapture(id); } catch (err) { /* already released */ }
+      }
+      wheel.addEventListener('pointerup', endDrag);
+      wheel.addEventListener('pointercancel', endDrag);
+      wheel.addEventListener('click', function () {
+        if (!active || active.solved) { return; }
         active.focus = index;
         renderDial();
       });
-      dial.querySelector('.wheel').addEventListener('wheel', function (event) {
+      wheel.addEventListener('wheel', function (event) {
         event.preventDefault();
         nudge(index, event.deltaY < 0 ? 1 : -1);
       }, { passive: false });

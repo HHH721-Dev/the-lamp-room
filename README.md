@@ -20,19 +20,24 @@ Open `game/index.html` in a desktop browser and play. `node serve.ts` also serve
 One room in a single frame, with three locks chained together:
 
 1. A brass keypad on the work drawer.
-2. A three-wheel combination dial on the sea chest.
-3. A keypad on the last door.
+2. A three-wheel combination dial on the sea chest; inside are the keeper's log and a
+   brass-rimmed lens.
+3. The lamp and the last door. The fuse powers the lamp dimly; the lens must then be seated in
+   the great lamp before the beam sharpens and writes the door code in light.
 
 Clues are in plain sight: a note on the desk, a stopped clock, a pinned tide table, a calendar,
-a brass plaque, the lamp's own number, and whatever the beam writes when the lamp comes back.
+a brass plaque, the lamp's own number, and whatever the focused beam writes on the door.
 
 You carry what you find in the pockets along the bottom of the screen. Click an object to examine
-it, click the fuse to hold it, then click the breaker box to use it. The Hint button offers
-progress-aware nudges, including the exact code once the room has stalled.
+it, click the fuse to hold it, then click the breaker box to use it; click the lens to hold it,
+then click the great lamp to seat it. The Hint button stays quiet while you are still making
+progress; once the room has been still for about 45 seconds it wakes and offers progress-aware
+nudges, including the exact code if you ask again.
 
 Keyboard: digits type into an open keypad or dial, `Enter` submits, `Backspace` clears a keypad,
-arrow keys turn the combination dial, `Escape` closes a panel. All hotspots are focusable and
-respond to `Enter` or `Space` as well as the mouse.
+arrow keys turn the combination dial, `Escape` closes a panel. The dial wheels also turn by
+dragging, by the arrow buttons, or with the mouse wheel; a wrong code shakes the panel. All
+hotspots are focusable and respond to `Enter` or `Space` as well as the mouse.
 
 ## Hand-in
 
@@ -44,7 +49,8 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
 The four screenshots under `screenshots/` are real Chromium renders of the game at four states:
-the room mid-game, the drawer keypad, the chest dial, and the victory screen.
+the lit room with the beam on the door and the unlocked sea chest, the drawer keypad, the chest
+dial, and the victory screen.
 
 ## Originality
 
