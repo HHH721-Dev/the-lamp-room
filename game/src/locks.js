@@ -1,0 +1,318 @@
+/* The Lamp Room — the two lock faces: a three-digit brass keypad and a
+   three-wheel combination dial. Mouse, wheel and keyboard all work. */
+(function () {
+  'use strict';
+
+  var LR = window.LampRoom = window.LampRoom || {};
+
+  var layer = null;
+  var active = null;
+  var keyHandler = null;
+
+  function esc(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function setFeedback(text, tone) {
+    if (!active) { return; }
+    active.feedback.textContent = text || '';
+    active.feedback.className = 'feedback' + (tone ? ' ' + tone : '');
+  }
+
+  function close() {
+    if (keyHandler) {
+      document.removeEventListener('keydown', keyHandler);
+      keyHandler = null;
+    }
+    if (layer) {
+      layer.hidden = true;
+      layer.innerHTML = '';
+    }
+    active = null;
+  }
+
+  function openLayer(html) {
+    layer.innerHTML = html;
+    layer.hidden = false;
+    var panel = layer.querySelector('.panel');
+    var closeBtn = layer.querySelector('.panel-close');
+    if (closeBtn) { closeBtn.addEventListener('click', close); }
+    layer.onclick = function (event) {
+      if (event.target === layer) { close(); }
+    };
+    panel.addEventListener('click', function (event) { event.stopPropagation(); });
+    return panel;
+  }
+
+  function successThenClose(callback) {
+    if (!active) { return; }
+    active.solved = true;
+    LR.Audio.play('success');
+    setFeedback(active.successText || 'The lock gives way.', 'good');
+    var panel = active.panel;
+    panel.style.transition = 'transform .45s ease, opacity .45s ease';
+    panel.style.transform = 'translateY(-8px) scale(1.015)';
+    panel.style.opacity = '.5';
+    var done = function () {
+      close();
+      if (callback) { callback(); }
+    };
+    window.setTimeout(done, 620);
+  }
+
+  function fail(message) {
+    if (!active) { return; }
+    LR.Audio.play('error');
+    setFeedback(message || 'Nothing gives.', 'bad');
+    var display = active.panel.querySelector('.display');
+    if (display) {
+      display.classList.add('bad');
+      window.setTimeout(function () { display.classList.remove('bad'); }, 420);
+    }
+    if (active.kind === 'keypad') {
+      window.setTimeout(function () {
+        if (!active || active.solved) { return; }
+        active.value = '';
+        renderKeypad();
+      }, 430);
+    }
+  }
+
+  function renderKeypad() {
+    if (!active || active.kind !== 'keypad') { return; }
+    var cells = active.display.querySelectorAll('span');
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].textContent = active.value.charAt(i) || '\u00b7';
+    }
+    if (active.onChange) { active.onChange(active.value); }
+  }
+
+  function submitKeypad() {
+    if (!active || active.kind !== 'keypad' || active.solved) { return; }
+    if (active.dead) {
+      LR.Audio.play('error');
+      setFeedback('No power. The great lamp has to burn first.', 'bad');
+      return;
+    }
+    var result = active.onSubmit(active.value);
+    if (result && result.ok) {
+      active.successText = result.message;
+      successThenClose(active.onSolved);
+    } else {
+      fail(result && result.message);
+    }
+  }
+
+  function openKeypad(options) {
+    close();
+    layer = document.getElementById('lock-layer');
+    active = {
+      kind: 'keypad',
+      value: '',
+      dead: Boolean(options.dead),
+      solved: false,
+      onSubmit: options.onSubmit,
+      onSolved: options.onSolved,
+      onChange: options.onChange,
+      successText: options.successText || 'The lock gives way.'
+    };
+    var cells = '';
+    for (var i = 0; i < options.length; i++) { cells += '<span>\u00b7</span>'; }
+    var keys = '';
+    var layout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'];
+    layout.forEach(function (key) {
+      if (key === 'clear') {
+        keys += '<button class="key clear" type="button" data-key="clear">CLEAR</button>';
+      } else if (key === 'enter') {
+        keys += '<button class="key enter" type="button" data-key="enter">OPEN</button>';
+      } else {
+        keys += '<button class="key" type="button" data-key="' + key + '">' + key + '</button>';
+      }
+    });
+    var panel = openLayer(
+      '<section class="panel keypad-panel" role="dialog" aria-modal="true" aria-label="' + esc(options.title) + '">' +
+        '<div class="panel-head">' +
+          '<div><p class="panel-kicker">' + esc(options.kicker || 'A brass lock') + '</p><h2>' + esc(options.title) + '</h2></div>' +
+          '<button class="panel-close" type="button" aria-label="Close">\u00d7</button>' +
+        '</div>' +
+        '<p class="panel-note">' + esc(options.note || '') + '</p>' +
+        '<div class="display' + (options.dead ? ' dead' : '') + '">' + cells + '</div>' +
+        '<div class="keypad' + (options.dead ? ' disabled' : '') + '">' + keys + '</div>' +
+        '<p class="feedback">' + (options.dead ? 'The keys are cold. No power reaches this lock.' : '') + '</p>' +
+      '</section>'
+    );
+    active.panel = panel;
+    active.display = panel.querySelector('.display');
+    active.feedback = panel.querySelector('.feedback');
+
+    panel.querySelectorAll('.key').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (!active || active.solved) { return; }
+        LR.Audio.play('tick');
+        var key = button.getAttribute('data-key');
+        if (key === 'clear') {
+          active.value = '';
+          renderKeypad();
+          setFeedback('');
+        } else if (key === 'enter') {
+          submitKeypad();
+        } else if (active.dead) {
+          submitKeypad();
+        } else if (active.value.length < options.length) {
+          active.value += key;
+          renderKeypad();
+          if (active.value.length === options.length) {
+            window.setTimeout(submitKeypad, 160);
+          }
+        }
+      });
+    });
+
+    keyHandler = function (event) {
+      if (!active || active.kind !== 'keypad') { return; }
+      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key === 'Enter') { event.preventDefault(); submitKeypad(); return; }
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        active.value = active.value.slice(0, -1);
+        renderKeypad();
+        return;
+      }
+      if (/^[0-9]$/.test(event.key) && !active.dead) {
+        event.preventDefault();
+        if (active.value.length < options.length) {
+          LR.Audio.play('tick');
+          active.value += event.key;
+          renderKeypad();
+          if (active.value.length === options.length) {
+            window.setTimeout(submitKeypad, 160);
+          }
+        }
+      }
+    };
+    document.addEventListener('keydown', keyHandler);
+
+    setTimeout(function () {
+      var first = panel.querySelector('.key');
+      if (first) { first.focus({ preventScroll: true }); }
+    }, 20);
+  }
+
+  function renderDial() {
+    if (!active || active.kind !== 'dial') { return; }
+    active.dials.forEach(function (dial, index) {
+      var num = dial.querySelector('.num');
+      num.textContent = active.value[index];
+      num.classList.remove('spin');
+      void num.offsetWidth;
+      num.classList.add('spin');
+      dial.classList.toggle('tuned', index === active.focus);
+    });
+  }
+
+  function nudge(index, delta) {
+    if (!active || active.solved) { return; }
+    active.value[index] = (active.value[index] + delta + 10) % 10;
+    active.focus = index;
+    LR.Audio.play('tick');
+    renderDial();
+  }
+
+  function submitDial() {
+    if (!active || active.kind !== 'dial' || active.solved) { return; }
+    var result = active.onSubmit(active.value.join(''));
+    if (result && result.ok) {
+      active.successText = result.message;
+      successThenClose(active.onSolved);
+    } else {
+      fail(result && result.message);
+    }
+  }
+
+  function openDial(options) {
+    close();
+    layer = document.getElementById('lock-layer');
+    active = {
+      kind: 'dial',
+      value: [0, 0, 0],
+      focus: 0,
+      solved: false,
+      onSubmit: options.onSubmit,
+      onSolved: options.onSolved,
+      successText: options.successText || 'The wheels fall into place.'
+    };
+    var dials = '';
+    for (var i = 0; i < 3; i++) {
+      dials +=
+        '<div class="dial" data-dial="' + i + '">' +
+          '<button type="button" data-dir="up" aria-label="Increase digit ' + (i + 1) + '">\u25b2</button>' +
+          '<div class="wheel"><span class="num">0</span></div>' +
+          '<button type="button" data-dir="down" aria-label="Decrease digit ' + (i + 1) + '">\u25bc</button>' +
+        '</div>';
+    }
+    var panel = openLayer(
+      '<section class="panel dial-panel" role="dialog" aria-modal="true" aria-label="' + esc(options.title) + '">' +
+        '<div class="panel-head">' +
+          '<div><p class="panel-kicker">' + esc(options.kicker || 'A three-wheel lock') + '</p><h2>' + esc(options.title) + '</h2></div>' +
+          '<button class="panel-close" type="button" aria-label="Close">\u00d7</button>' +
+        '</div>' +
+        '<p class="panel-note">' + esc(options.note || '') + '</p>' +
+        '<div class="dials">' + dials + '</div>' +
+        '<button class="try-btn" type="button">Turn the lock</button>' +
+        '<p class="feedback"></p>' +
+      '</section>'
+    );
+    active.panel = panel;
+    active.dials = Array.prototype.slice.call(panel.querySelectorAll('.dial'));
+    active.feedback = panel.querySelector('.feedback');
+
+    active.dials.forEach(function (dial, index) {
+      dial.querySelector('[data-dir="up"]').addEventListener('click', function () { nudge(index, 1); });
+      dial.querySelector('[data-dir="down"]').addEventListener('click', function () { nudge(index, -1); });
+      dial.querySelector('.wheel').addEventListener('click', function () {
+        active.focus = index;
+        renderDial();
+      });
+      dial.querySelector('.wheel').addEventListener('wheel', function (event) {
+        event.preventDefault();
+        nudge(index, event.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+    });
+
+    panel.querySelector('.try-btn').addEventListener('click', submitDial);
+
+    keyHandler = function (event) {
+      if (!active || active.kind !== 'dial') { return; }
+      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key === 'Enter') { event.preventDefault(); submitDial(); return; }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); active.focus = (active.focus + 2) % 3; renderDial(); return; }
+      if (event.key === 'ArrowRight') { event.preventDefault(); active.focus = (active.focus + 1) % 3; renderDial(); return; }
+      if (event.key === 'ArrowUp') { event.preventDefault(); nudge(active.focus, 1); return; }
+      if (event.key === 'ArrowDown') { event.preventDefault(); nudge(active.focus, -1); return; }
+      if (/^[0-9]$/.test(event.key)) {
+        event.preventDefault();
+        active.value[active.focus] = Number(event.key);
+        active.focus = (active.focus + 1) % 3;
+        LR.Audio.play('tick');
+        renderDial();
+      }
+    };
+    document.addEventListener('keydown', keyHandler);
+    renderDial();
+
+    setTimeout(function () {
+      var first = panel.querySelector('[data-dir="up"]');
+      if (first) { first.focus({ preventScroll: true }); }
+    }, 20);
+  }
+
+  LR.Locks = {
+    openKeypad: openKeypad,
+    openDial: openDial,
+    close: close,
+    isOpen: function () { return active !== null; }
+  };
+})();

@@ -1,0 +1,152 @@
+/* The Lamp Room — the puzzle chain, the objects you can carry, and the hints.
+   Every code is fixed: the game is about reading the room, not guessing. */
+(function () {
+  'use strict';
+
+  var LR = window.LampRoom = window.LampRoom || {};
+
+  var CODES = {
+    drawer: '257',
+    chest: '155',
+    door: '419'
+  };
+
+  var ICONS = {
+    note:
+      '<svg viewBox="0 0 120 90" aria-hidden="true">' +
+      '<path d="M24 12h62l14 14v52H24z" fill="#e6d7b8" stroke="#9a7c4c" stroke-width="2"/>' +
+      '<path d="M86 12v14h14" fill="#cbb98f" stroke="#9a7c4c" stroke-width="2"/>' +
+      '<path d="M36 38h46M36 48h46M36 58h32" stroke="#6d5738" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="30" r="3" fill="#a8422f"/></svg>',
+    halfnote:
+      '<svg viewBox="0 0 120 90" aria-hidden="true">' +
+      '<path d="M20 14h52l8 10-6 9 8 12-10 8 6 12-8 9H20z" fill="#ead9b6" stroke="#9a7c4c" stroke-width="2"/>' +
+      '<path d="M30 34h34M30 44h28M30 54h32" stroke="#6d5738" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M74 18l6 12-8 10 9 13-7 12" fill="none" stroke="#b8422f" stroke-width="1.5" opacity=".5"/></svg>',
+    fuse:
+      '<svg viewBox="0 0 120 90" aria-hidden="true">' +
+      '<rect x="40" y="26" width="40" height="38" rx="5" fill="#d9c9a8" stroke="#8f7a58" stroke-width="2"/>' +
+      '<rect x="34" y="30" width="10" height="30" rx="3" fill="#b98a3f" stroke="#6d4c21" stroke-width="2"/>' +
+      '<rect x="76" y="30" width="10" height="30" rx="3" fill="#b98a3f" stroke="#6d4c21" stroke-width="2"/>' +
+      '<path d="M48 34v22M60 34v22M72 34v22" stroke="#a89271" stroke-width="1.5" opacity=".7"/></svg>',
+    log:
+      '<svg viewBox="0 0 120 90" aria-hidden="true">' +
+      '<path d="M24 20c0-4 4-6 8-6h58v58H32c-4 0-8-2-8-6z" fill="#5b3a22" stroke="#2e1c11" stroke-width="2"/>' +
+      '<path d="M32 14v58" stroke="#2e1c11" stroke-width="4"/>' +
+      '<path d="M44 30h34M44 40h34M44 50h24" stroke="#d6bd8f" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+      '<path d="M78 14v10l-5-3-5 3V14" fill="#b8422f"/></svg>'
+  };
+
+  var ITEMS = {
+    note: {
+      key: 'note',
+      name: 'Desk Note',
+      kicker: 'Found on the work desk',
+      title: 'A note in the keeper\u2019s hand',
+      paragraphs: [
+        'DRAWER \u2014',
+        'the dead hour, the flood mark, the lamp\u2019s number.'
+      ],
+      footnote: 'The minute hand lies when the power dies.',
+      icon: ICONS.note,
+      paper: true
+    },
+    halfnote: {
+      key: 'halfnote',
+      name: 'Half Note',
+      kicker: 'Torn from a letter',
+      title: 'The other half of a thought',
+      paragraphs: [
+        '\u2026 not the year they raised me.',
+        'The chest wants the years I have burned.',
+        'Count from the plaque to this storm.'
+      ],
+      footnote: 'Three wheels. Three digits. Nothing about the minute.',
+      icon: ICONS.halfnote,
+      paper: true,
+      torn: true
+    },
+    fuse: {
+      key: 'fuse',
+      name: 'Fuse',
+      kicker: 'From the work drawer',
+      title: 'A 30A ceramic fuse',
+      paragraphs: [
+        'Heavy, cool, and unbroken. The brass caps are stamped 30A.',
+        'The breaker box beside the great lamp has an empty socket.'
+      ],
+      footnote: 'Hold it, then click the breaker box.',
+      icon: ICONS.fuse,
+      usable: true
+    },
+    log: {
+      key: 'log',
+      name: 'Log',
+      kicker: 'From the sea chest',
+      title: 'The keeper\u2019s last entry',
+      paragraphs: [
+        '"The light keeps what the dark hides."',
+        'Relight the lamp. Then read the door.'
+      ],
+      footnote: 'The ink is still tacky. Whoever wrote this left in a hurry.',
+      icon: ICONS.log,
+      paper: true
+    }
+  };
+
+  function hintsFor(state) {
+    var f = state.flags;
+    if (!f.noteTaken) {
+      return [
+        'Something pale is lying on the work desk, catching the desk lamp.',
+        'Read the folded note on the desk. It names the three things the drawer wants.'
+      ];
+    }
+    if (!f.drawerOpen) {
+      return [
+        'The note asks for the dead hour, the flood mark, and the lamp\u2019s number.',
+        'The clock stopped at 02:47 \u2014 use the hour, not the minute. The tide chart circles a flood mark. The brass plate on the great lamp carries a number.',
+        'Drawer code: 2 \u00b7 5 \u00b7 7.'
+      ];
+    }
+    if (!f.chestOpen) {
+      return [
+        'The half note says: not the year they raised me, but the years I have burned.',
+        'The plaque above the door reads EST. 1871. The calendar on the wall is turned to December 2026. Subtract.',
+        'Chest combination: 1 \u00b7 5 \u00b7 5.'
+      ];
+    }
+    if (!f.lampOn) {
+      return [
+        'The breaker box has an empty fuse socket. The drawer held a fuse.',
+        'Open your pockets, click the fuse, and hold it. Then click the breaker box.',
+        'Select the fuse in your inventory, then click the breaker box beside the lamp.'
+      ];
+    }
+    if (!f.doorOpen) {
+      return [
+        'The keeper\u2019s log says the light keeps what the dark hides.',
+        'With the lamp burning, look at the door. Three numbers glow in the beam.',
+        'Door code: 4 \u00b7 1 \u00b7 9.'
+      ];
+    }
+    return ['The light is kept. The ship is safe.'];
+  }
+
+  function objectiveFor(flags) {
+    if (flags.doorOpen) { return 'The door is open. The light is kept.'; }
+    if (flags.lampOn) { return 'The beam writes <strong>three numbers</strong> on the door. Read them.'; }
+    if (flags.chestOpen) { return 'The log says the light keeps what the dark hides. Find the fuse.'; }
+    if (flags.drawerOpen) { return 'Half a note and a fuse. The chest listens to <strong>years</strong>.'; }
+    if (flags.noteTaken) { return 'The note names the <strong>dead hour</strong>, the <strong>flood mark</strong>, and the <strong>lamp\u2019s number</strong>.'; }
+    return 'The main lamp is dead. Relight it before the ship reaches the rocks.';
+  }
+
+  LR.PUZZLES = {
+    codes: CODES,
+    items: ITEMS,
+    icons: ICONS,
+    hintsFor: hintsFor,
+    objectiveFor: objectiveFor
+  };
+})();

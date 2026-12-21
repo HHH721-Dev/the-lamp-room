@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Lamp Room — a midnight escape</title>
+  <meta name="description" content="A one-room escape game: relight the lighthouse lamp before the ship reaches the rocks.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="viewport">
+    <main id="stage" aria-label="The Lamp Room, a one-room escape game">
+      <div class="room-wall" aria-hidden="true"></div>
+      <div class="room-floor" aria-hidden="true"></div>
+      <div class="lamp-wash" aria-hidden="true"></div>
+
+      <svg id="scene" viewBox="0 0 1280 720" role="group" aria-label="Lighthouse lamp room">
+        <title>The Lamp Room</title>
+      </svg>
+
+      <canvas id="rain" width="560" height="560" aria-hidden="true"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+
+      <header class="hud-top">
+        <div class="brand">
+          <p class="eyebrow">A midnight escape</p>
+          <h1>The Lamp Room</h1>
+          <p class="tagline">A storm, a dead lamp, and one keeper.</p>
+        </div>
+        <div class="hud-actions">
+          <div class="timer" id="timer" aria-label="Time elapsed">00:00</div>
+          <button class="hud-btn" id="hint-btn" type="button">Hint</button>
+          <button class="hud-btn icon" id="sound-btn" type="button" aria-label="Mute sound" title="Sound">Sound on</button>
+        </div>
+      </header>
+
+      <p class="objective" id="objective">The main lamp is dead. Relight it before the ship reaches the rocks.</p>
+
+      <div class="inventory-wrap">
+        <p class="inventory-label">Pockets</p>
+        <div id="inventory" class="inventory" aria-label="Inventory"></div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="lock-layer" class="lock-layer" hidden></div>
+      <div id="modal-layer" class="modal-layer" hidden></div>
+
+      <section id="win" class="win-screen" hidden aria-label="You kept the light">
+        <div class="win-beams" aria-hidden="true"></div>
+        <div class="win-inner">
+          <p class="win-kicker">The Lamp Room</p>
+          <h2>The light is kept.</h2>
+          <p class="win-text">The beam reaches the water. Out past the rocks, the ship answers with a lantern of its own.</p>
+          <div class="win-stats">
+            <span><b id="win-time">00:00</b> time</span>
+            <span><b id="win-hints">0</b> hints</span>
+          </div>
+          <div class="win-actions">
+            <button id="win-again" class="btn-primary" type="button">Play again</button>
+            <button id="win-stay" class="btn-ghost" type="button">Stay in the room</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/puzzles.js"></script>
+  <script src="src/state.js"></script>
+  <script src="src/scene.js"></script>
+  <script src="src/locks.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/rain.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
