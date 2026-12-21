@@ -71,7 +71,7 @@
     }
 
     function nextHint() {
-      var list = LR.PUZZLES.hintsFor(state);
+      var list = LR.PUZZLES.hintsFor(state.flags, hasItem);
       var text = list[Math.min(state.hintStep, list.length - 1)];
       state.hintStep += 1;
       state.hintsUsed += 1;

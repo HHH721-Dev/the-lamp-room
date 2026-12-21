@@ -11,6 +11,14 @@
     door: '419'
   };
 
+  function codeHint(code) {
+    return code.split('').join(' \u00b7 ');
+  }
+
+  function codeSpaced(code) {
+    return code.split('').join(' ');
+  }
+
   var ICONS = {
     note:
       '<svg viewBox="0 0 120 90" aria-hidden="true">' +
@@ -115,8 +123,7 @@
     }
   };
 
-  function hintsFor(state) {
-    var f = state.flags;
+  function hintsFor(f, hasItem) {
     if (!f.drawerOpen) {
       if (!f.noteTaken) {
         return [
@@ -127,11 +134,11 @@
       return [
         'The note asks for the dead hour, the flood mark, and the lamp\u2019s number.',
         'The clock stopped at 02:47 \u2014 use the hour, not the minute. The tide chart circles a flood mark. The brass plate on the great lamp carries a number.',
-        'Drawer code: 2 \u00b7 5 \u00b7 7.'
-      ];
+          'Drawer code: ' + codeHint(CODES.drawer) + '.'
+        ];
     }
     if (!f.chestOpen) {
-      if (state.inventory.indexOf('halfnote') === -1) {
+      if (!hasItem('halfnote')) {
         return [
           'The drawer is open. Look inside it.',
           'Click the ceramic fuse and the torn half note in the open drawer to pocket them.',
@@ -141,11 +148,11 @@
       return [
         'The half note says: not the year they raised me, but the years I have burned.',
         'The plaque above the door reads EST. 1871. The calendar on the wall is turned to December 2026. Subtract.',
-        'Chest combination: 1 \u00b7 5 \u00b7 5.'
+        'Chest combination: ' + codeHint(CODES.chest) + '.'
       ];
     }
     if (!f.lampPowered) {
-      if (state.inventory.indexOf('fuse') === -1) {
+      if (!hasItem('fuse')) {
         return [
           'The breaker box has an empty fuse socket. The open drawer held a fuse.',
           'Click the ceramic fuse in the open drawer to pocket it, then hold it and click the breaker box.',
@@ -169,7 +176,7 @@
       return [
         'The keeper\u2019s log says the light keeps what the dark hides.',
         'With the lamp burning, look at the door. Three numbers glow in the beam.',
-        'Door code: 4 \u00b7 1 \u00b7 9.'
+        'Door code: ' + codeHint(CODES.door) + '.'
       ];
     }
     return ['The light is kept. The ship is safe.'];
@@ -187,6 +194,8 @@
 
   LR.PUZZLES = {
     codes: CODES,
+    codeHint: codeHint,
+    codeSpaced: codeSpaced,
     items: ITEMS,
     icons: ICONS,
     hintsFor: hintsFor,

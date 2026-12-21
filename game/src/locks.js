@@ -66,6 +66,13 @@
     return panel;
   }
 
+  function panelHead(options, fallbackKicker) {
+    return '<div class="panel-head">' +
+      '<div><p class="panel-kicker">' + esc(options.kicker || fallbackKicker) + '</p><h2>' + esc(options.title) + '</h2></div>' +
+      '<button class="panel-close" type="button" aria-label="Close">\u00d7</button>' +
+      '</div>';
+  }
+
   function successThenClose(callback) {
     if (!active) { return; }
     var solvedActive = active;
@@ -118,6 +125,17 @@
     if (active.onChange) { active.onChange(active.value); }
   }
 
+  function pressDigit(key) {
+    if (!active || active.kind !== 'keypad' || active.solved || active.dead) { return; }
+    if (active.value.length >= active.length) { return; }
+    LR.Audio.play('tick');
+    active.value += key;
+    renderKeypad();
+    if (active.value.length === active.length) {
+      scheduleAutoSubmit();
+    }
+  }
+
   function submitKeypad() {
     if (!active || active.kind !== 'keypad' || active.solved) { return; }
     clearAuto();
@@ -135,11 +153,58 @@
     }
   }
 
+  function handleKeypadKey(event) {
+    if (!active || active.kind !== 'keypad') { return; }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key === 'Enter') {
+      if (event.target && event.target.closest && event.target.closest('.panel-close')) { return; }
+      event.preventDefault();
+      submitKeypad();
+      return;
+    }
+    if (event.key === 'Backspace') {
+      event.preventDefault();
+      clearAuto();
+      active.value = active.value.slice(0, -1);
+      renderKeypad();
+      return;
+    }
+    if (/^[0-9]$/.test(event.key) && !active.dead) {
+      event.preventDefault();
+      pressDigit(event.key);
+    }
+  }
+
+  function bindKeypadButtons(panel) {
+    panel.querySelectorAll('.key').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (!active || active.solved) { return; }
+        var key = button.getAttribute('data-key');
+        if (key === 'clear') {
+          LR.Audio.play('tick');
+          clearAuto();
+          active.value = '';
+          renderKeypad();
+          setFeedback('');
+        } else if (key === 'enter') {
+          LR.Audio.play('tick');
+          submitKeypad();
+        } else if (active.dead) {
+          LR.Audio.play('tick');
+          submitKeypad();
+        } else {
+          pressDigit(key);
+        }
+      });
+    });
+  }
+
   function openKeypad(options) {
     close();
     layer = document.getElementById('lock-layer');
     active = {
       kind: 'keypad',
+      length: options.length,
       value: '',
       dead: Boolean(options.dead),
       solved: false,
@@ -164,10 +229,7 @@
     });
     var panel = openLayer(
       '<section class="panel keypad-panel" role="dialog" aria-modal="true" aria-label="' + esc(options.title) + '">' +
-        '<div class="panel-head">' +
-          '<div><p class="panel-kicker">' + esc(options.kicker || 'A brass lock') + '</p><h2>' + esc(options.title) + '</h2></div>' +
-          '<button class="panel-close" type="button" aria-label="Close">\u00d7</button>' +
-        '</div>' +
+        panelHead(options, 'A brass lock') +
         '<p class="panel-note">' + esc(options.note || '') + '</p>' +
         '<div class="display' + (options.dead ? ' dead' : '') + '">' + cells + '</div>' +
         '<div class="keypad' + (options.dead ? ' disabled' : '') + '">' + keys + '</div>' +
@@ -178,53 +240,8 @@
     active.display = panel.querySelector('.display');
     active.feedback = panel.querySelector('.feedback');
 
-    panel.querySelectorAll('.key').forEach(function (button) {
-      button.addEventListener('click', function () {
-        if (!active || active.solved) { return; }
-        LR.Audio.play('tick');
-        var key = button.getAttribute('data-key');
-        if (key === 'clear') {
-          clearAuto();
-          active.value = '';
-          renderKeypad();
-          setFeedback('');
-        } else if (key === 'enter') {
-          submitKeypad();
-        } else if (active.dead) {
-          submitKeypad();
-        } else if (active.value.length < options.length) {
-          active.value += key;
-          renderKeypad();
-          if (active.value.length === options.length) {
-            scheduleAutoSubmit();
-          }
-        }
-      });
-    });
-
-    keyHandler = function (event) {
-      if (!active || active.kind !== 'keypad') { return; }
-      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-      if (event.key === 'Enter') { event.preventDefault(); submitKeypad(); return; }
-      if (event.key === 'Backspace') {
-        event.preventDefault();
-        clearAuto();
-        active.value = active.value.slice(0, -1);
-        renderKeypad();
-        return;
-      }
-      if (/^[0-9]$/.test(event.key) && !active.dead) {
-        event.preventDefault();
-        if (active.value.length < options.length) {
-          LR.Audio.play('tick');
-          active.value += event.key;
-          renderKeypad();
-          if (active.value.length === options.length) {
-            scheduleAutoSubmit();
-          }
-        }
-      }
-    };
+    bindKeypadButtons(panel);
+    keyHandler = handleKeypadKey;
     document.addEventListener('keydown', keyHandler);
 
     setTimeout(function () {
@@ -264,6 +281,67 @@
     }
   }
 
+  function bindDialWheel(wheel, index) {
+    var drag = null;
+    wheel.addEventListener('pointerdown', function (event) {
+      if (!active || active.solved || event.button > 0) { return; }
+      event.preventDefault();
+      active.focus = index;
+      renderDial();
+      drag = { id: event.pointerId, startY: event.clientY, lastSteps: 0 };
+      wheel.classList.add('dragging');
+      try { wheel.setPointerCapture(event.pointerId); } catch (err) { /* older browsers */ }
+    });
+    wheel.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.id) { return; }
+      var steps = Math.trunc((drag.startY - event.clientY) / 16);
+      if (steps !== drag.lastSteps) {
+        nudge(index, steps - drag.lastSteps);
+        drag.lastSteps = steps;
+      }
+    });
+    function endDrag(event) {
+      if (!drag || (event && event.pointerId !== drag.id)) { return; }
+      var id = drag.id;
+      drag = null;
+      wheel.classList.remove('dragging');
+      try { wheel.releasePointerCapture(id); } catch (err) { /* already released */ }
+    }
+    wheel.addEventListener('pointerup', endDrag);
+    wheel.addEventListener('pointercancel', endDrag);
+    wheel.addEventListener('click', function () {
+      if (!active || active.solved) { return; }
+      active.focus = index;
+      renderDial();
+    });
+    wheel.addEventListener('wheel', function (event) {
+      event.preventDefault();
+      nudge(index, event.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+  }
+
+  function handleDialKey(event) {
+    if (!active || active.kind !== 'dial') { return; }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key === 'Enter') {
+      if (event.target && event.target.closest && event.target.closest('.panel-close')) { return; }
+      event.preventDefault();
+      submitDial();
+      return;
+    }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); active.focus = (active.focus + 2) % 3; renderDial(); return; }
+    if (event.key === 'ArrowRight') { event.preventDefault(); active.focus = (active.focus + 1) % 3; renderDial(); return; }
+    if (event.key === 'ArrowUp') { event.preventDefault(); nudge(active.focus, 1); return; }
+    if (event.key === 'ArrowDown') { event.preventDefault(); nudge(active.focus, -1); return; }
+    if (/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+      active.value[active.focus] = Number(event.key);
+      active.focus = (active.focus + 1) % 3;
+      LR.Audio.play('tick');
+      renderDial();
+    }
+  }
+
   function openDial(options) {
     close();
     layer = document.getElementById('lock-layer');
@@ -287,10 +365,7 @@
     }
     var panel = openLayer(
       '<section class="panel dial-panel" role="dialog" aria-modal="true" aria-label="' + esc(options.title) + '">' +
-        '<div class="panel-head">' +
-          '<div><p class="panel-kicker">' + esc(options.kicker || 'A three-wheel lock') + '</p><h2>' + esc(options.title) + '</h2></div>' +
-          '<button class="panel-close" type="button" aria-label="Close">\u00d7</button>' +
-        '</div>' +
+        panelHead(options, 'A three-wheel lock') +
         '<p class="panel-note">' + esc(options.note || '') + '</p>' +
         '<div class="dials">' + dials + '</div>' +
         '<button class="try-btn" type="button">Turn the lock</button>' +
@@ -304,63 +379,12 @@
     active.dials.forEach(function (dial, index) {
       dial.querySelector('[data-dir="up"]').addEventListener('click', function () { nudge(index, 1); });
       dial.querySelector('[data-dir="down"]').addEventListener('click', function () { nudge(index, -1); });
-      var wheel = dial.querySelector('.wheel');
-      var drag = null;
-      wheel.addEventListener('pointerdown', function (event) {
-        if (!active || active.solved || event.button > 0) { return; }
-        event.preventDefault();
-        active.focus = index;
-        renderDial();
-        drag = { id: event.pointerId, startY: event.clientY, lastSteps: 0 };
-        wheel.classList.add('dragging');
-        try { wheel.setPointerCapture(event.pointerId); } catch (err) { /* older browsers */ }
-      });
-      wheel.addEventListener('pointermove', function (event) {
-        if (!drag || event.pointerId !== drag.id) { return; }
-        var steps = Math.trunc((drag.startY - event.clientY) / 16);
-        if (steps !== drag.lastSteps) {
-          nudge(index, steps - drag.lastSteps);
-          drag.lastSteps = steps;
-        }
-      });
-      function endDrag(event) {
-        if (!drag || (event && event.pointerId !== drag.id)) { return; }
-        var id = drag.id;
-        drag = null;
-        wheel.classList.remove('dragging');
-        try { wheel.releasePointerCapture(id); } catch (err) { /* already released */ }
-      }
-      wheel.addEventListener('pointerup', endDrag);
-      wheel.addEventListener('pointercancel', endDrag);
-      wheel.addEventListener('click', function () {
-        if (!active || active.solved) { return; }
-        active.focus = index;
-        renderDial();
-      });
-      wheel.addEventListener('wheel', function (event) {
-        event.preventDefault();
-        nudge(index, event.deltaY < 0 ? 1 : -1);
-      }, { passive: false });
+      bindDialWheel(dial.querySelector('.wheel'), index);
     });
 
     panel.querySelector('.try-btn').addEventListener('click', submitDial);
 
-    keyHandler = function (event) {
-      if (!active || active.kind !== 'dial') { return; }
-      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-      if (event.key === 'Enter') { event.preventDefault(); submitDial(); return; }
-      if (event.key === 'ArrowLeft') { event.preventDefault(); active.focus = (active.focus + 2) % 3; renderDial(); return; }
-      if (event.key === 'ArrowRight') { event.preventDefault(); active.focus = (active.focus + 1) % 3; renderDial(); return; }
-      if (event.key === 'ArrowUp') { event.preventDefault(); nudge(active.focus, 1); return; }
-      if (event.key === 'ArrowDown') { event.preventDefault(); nudge(active.focus, -1); return; }
-      if (/^[0-9]$/.test(event.key)) {
-        event.preventDefault();
-        active.value[active.focus] = Number(event.key);
-        active.focus = (active.focus + 1) % 3;
-        LR.Audio.play('tick');
-        renderDial();
-      }
-    };
+    keyHandler = handleDialKey;
     document.addEventListener('keydown', keyHandler);
     renderDial();
 

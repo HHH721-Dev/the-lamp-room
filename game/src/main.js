@@ -252,7 +252,7 @@
         onSolved: function () {
           state.setFlag('doorOpen', true);
           scene.openDoor(true);
-          scene.setDoorDisplay('4 1 9', false);
+          scene.setDoorDisplay(LR.PUZZLES.codeSpaced(LR.PUZZLES.codes.door), false);
           LR.Audio.play('door');
           ui.toast('The door swings inward. The light goes out over the water.');
           refreshObjective();

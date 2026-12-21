@@ -402,7 +402,8 @@
       '<circle class="glint" cx="1260" cy="340" r="2" fill="#ffe6ad"/>' +
       '</g>' +
       '<g class="door-code" aria-hidden="true" filter="url(#softGlow)">' +
-      '<text x="1194" y="302" text-anchor="middle" font-family="Courier New, monospace" font-size="27" letter-spacing="7" fill="#ffe0a0">4 1 9</text>' +
+      '<text x="1194" y="302" text-anchor="middle" font-family="Courier New, monospace" font-size="27" letter-spacing="7" fill="#ffe0a0">' +
+        LR.PUZZLES.codeSpaced(LR.PUZZLES.codes.door) + '</text>' +
       '</g>' +
       '<rect class="obj door-hit" data-action="door" tabindex="0" role="button" aria-label="The last door, with a keypad" x="1110" y="92" width="160" height="508" fill="transparent"/>' +
       '<g class="obj" data-action="plaque" tabindex="0" role="button" aria-label="Brass plaque reading EST. 1871">' +
