@@ -1,6 +1,6 @@
 [
-  { "name": "1-room.jpg", "state": "lit room: lens seated, beam on the door, digits 4/1/9 at three heights, sea chest open, note/half-note/log in the pockets" },
-  { "name": "2-drawer.jpg", "state": "the drawer keypad, 1 and 4 entered" },
+  { "name": "1-room.jpg", "state": "lit room: lens seated, beam on the door, digits 4/1/9 at three heights, sea chest open, lock tracker showing drawer 146 and sea chest 155, note/half-note/log in the pockets" },
+  { "name": "2-notebook.jpg", "state": "the keeper's notebook: all three clue chains, formulas 2→1 · 5→4 · 7→6, 2026 − 1871 and top 4 → middle 1 → bottom 9, codes 146 / 155 / 419" },
   { "name": "3-chest.jpg", "state": "the chest combination dial dragged and set to 1-5-5" },
   { "name": "4-win.jpg", "state": "the victory screen after the last door opens" }
 ]

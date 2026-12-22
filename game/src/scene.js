@@ -73,7 +73,7 @@
       '<radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">' +
       '<stop offset="0" stop-color="#ffd27c" stop-opacity=".5"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".22"/><stop offset="1" stop-color="#ff9b2f" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".65" stop-color="#ffc265" stop-opacity=".18"/><stop offset="1" stop-color="#ffc265" stop-opacity="0"/></linearGradient>' +
+      '<stop offset="0" stop-color="#ffd88a" stop-opacity=".62"/><stop offset=".65" stop-color="#ffc265" stop-opacity=".24"/><stop offset="1" stop-color="#ffc265" stop-opacity="0"/></linearGradient>' +
       '<linearGradient id="doorLight" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="#fff4cf"/><stop offset=".55" stop-color="#ffd27c"/><stop offset="1" stop-color="#b97422"/></linearGradient>' +
       '<linearGradient id="drawerLining" x1="0" y1="0" x2="0" y2="1">' +
@@ -409,9 +409,9 @@
       '<circle class="glint" cx="1260" cy="340" r="2" fill="#ffe6ad"/>' +
       '</g>' +
       '<g class="door-code" aria-hidden="true" filter="url(#softGlow)">' +
-      '<text x="1238" y="252" text-anchor="middle" font-family="Courier New, monospace" font-size="23" fill="#ffe0a0">' + LR.PUZZLES.codes.door.charAt(0) + '</text>' +
-      '<text x="1160" y="283" text-anchor="middle" font-family="Courier New, monospace" font-size="23" fill="#ffe0a0">' + LR.PUZZLES.codes.door.charAt(1) + '</text>' +
-      '<text x="1224" y="314" text-anchor="middle" font-family="Courier New, monospace" font-size="23" fill="#ffe0a0">' + LR.PUZZLES.codes.door.charAt(2) + '</text>' +
+      '<text x="1238" y="252" text-anchor="middle" font-family="Courier New, monospace" font-size="25" font-weight="bold" fill="#ffecc0">' + LR.PUZZLES.codes.door.charAt(0) + '</text>' +
+      '<text x="1160" y="283" text-anchor="middle" font-family="Courier New, monospace" font-size="25" font-weight="bold" fill="#ffecc0">' + LR.PUZZLES.codes.door.charAt(1) + '</text>' +
+      '<text x="1224" y="314" text-anchor="middle" font-family="Courier New, monospace" font-size="25" font-weight="bold" fill="#ffecc0">' + LR.PUZZLES.codes.door.charAt(2) + '</text>' +
       '</g>' +
       '<rect class="obj door-hit" data-action="door" tabindex="0" role="button" aria-label="The last door, with a keypad" x="1110" y="92" width="160" height="508" fill="transparent"/>' +
       '<g class="obj" data-action="plaque" tabindex="0" role="button" aria-label="Brass plaque reading EST. 1871">' +

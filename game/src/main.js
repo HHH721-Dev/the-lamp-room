@@ -18,6 +18,43 @@
 
   function refreshObjective() {
     ui.setObjective(LR.PUZZLES.objectiveFor(state.flags));
+    refreshTracker();
+  }
+
+  function refreshTracker() {
+    var tracker = document.getElementById('lock-tracker');
+    if (!tracker || !state) { return; }
+    var order = ['drawer', 'chest', 'door'];
+    var open = {
+      drawer: !!state.flags.drawerOpen,
+      chest: !!state.flags.chestOpen,
+      door: !!state.flags.doorOpen
+    };
+    var count = 0;
+    var next = null;
+    var codes = { drawer: LR.PUZZLES.codes.drawer, chest: LR.PUZZLES.codes.chest, door: LR.PUZZLES.codes.door };
+    order.forEach(function (id) {
+      if (open[id]) { count += 1; }
+      if (!open[id] && !next) { next = id; }
+    });
+    var countEl = document.getElementById('locks-open');
+    if (countEl) { countEl.textContent = String(count); }
+    tracker.querySelectorAll('li[data-lock]').forEach(function (item, index) {
+      var id = item.getAttribute('data-lock');
+      item.classList.toggle('done', open[id]);
+      item.classList.toggle('now', id === next);
+      item.classList.toggle('lit', id === 'door' && id === next && !!state.flags.lampOn);
+      var mark = item.querySelector('.tracker-mark');
+      if (mark) { mark.textContent = open[id] ? '\u2713' : String(index + 1); }
+      var codeEl = item.querySelector('.tracker-code');
+      if (codeEl) {
+        codeEl.textContent = open[id] ? codes[id] : '';
+        codeEl.hidden = !open[id];
+      }
+      item.setAttribute('aria-label', (item.querySelector('.tracker-name') || { textContent: id }).textContent +
+        (open[id] ? ', open, code ' + codes[id] : (id === next ? ', next' : ', sealed')));
+    });
+    tracker.setAttribute('aria-label', 'Lock progress: ' + count + ' of 3 open');
   }
 
   function refreshHintButton() {
@@ -66,18 +103,22 @@
     },
 
     clock: function () {
+      state.setFlag('clockSeen', true);
       ui.toast('The clock stopped in the storm. The hour hand hangs just past two.');
     },
 
     tide: function () {
+      state.setFlag('tideSeen', true);
       ui.toast('The tide table circles a flood mark at five.');
     },
 
     calendar: function () {
+      state.setFlag('calendarSeen', true);
       ui.toast('December 2026. The storm is marked in red.');
     },
 
     plaque: function () {
+      state.setFlag('plaqueSeen', true);
       ui.toast('EST. 1871 \u2014 the year the tower was raised.');
     },
 
@@ -86,6 +127,7 @@
     },
 
     lamp: function () {
+      state.setFlag('lampSeen', true);
       if (state.flags.lampOn) {
         ui.toast('The lens is warm. The beam holds steady on the door.');
         return;
@@ -302,6 +344,16 @@
     refreshHintButton();
     window.setInterval(refreshHintButton, 1000);
 
+    document.getElementById('notes-btn').addEventListener('click', openNotebook);
+    document.addEventListener('keydown', function (event) {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) { return; }
+      if (event.key !== 'n' && event.key !== 'N') { return; }
+      var modal = document.getElementById('modal-layer');
+      if (modal && !modal.hidden) { return; }
+      if (LR.Locks.isOpen()) { return; }
+      openNotebook();
+    });
+
     document.getElementById('sound-btn').addEventListener('click', function () {
       LR.Audio.init();
       var muted = LR.Audio.toggle();
@@ -310,6 +362,15 @@
     });
 
     window.addEventListener('resize', fitStage);
+  }
+
+  function openNotebook() {
+    var win = document.getElementById('win');
+    if (win && !win.hidden) { return; }
+    LR.Locks.close();
+    LR.Audio.init();
+    LR.Audio.play('click');
+    ui.openNotebook();
   }
 
   function boot() {
@@ -325,7 +386,7 @@
     bindScene();
     bindHud();
     ui.renderInventory();
-    ui.setObjective(LR.PUZZLES.objectiveFor(state.flags));
+    refreshObjective();
     ui.startTimer();
     ui.setSound(LR.Audio.isMuted());
 
@@ -340,6 +401,8 @@
       ui: ui,
       actions: actions,
       refreshHintButton: refreshHintButton,
+      refreshTracker: refreshTracker,
+      openNotebook: openNotebook,
       collectDrawerItem: collectDrawerItem,
       refreshObjective: refreshObjective
     };

@@ -1,5 +1,5 @@
-/* The Lamp Room — the puzzle chain, the objects you can carry, and the hints.
-   Every code is fixed: the game is about reading the room, not guessing. */
+/* The Lamp Room — the puzzle chain, the objects you can carry, the notebook
+   entries and the hints. Every code is fixed: read the room, do not guess. */
 (function () {
   'use strict';
 
@@ -193,6 +193,79 @@
     return 'The main lamp is dead. Relight it before the ship reaches the rocks.';
   }
 
+  function toothBack(code) {
+    return code.split('').map(function (digit, index) {
+      var before = String((Number(digit) + 1) % 10);
+      return before + '\u2192' + code.charAt(index);
+    }).join(' \u00b7 ');
+  }
+
+  function notebookFor(f, hasItem) {
+    var hasHalfNote = hasItem('halfnote') || f.chestOpen;
+    var hasLog = hasItem('log') || f.chestOpen;
+    var clockSeen = !!f.clockSeen || !!f.drawerOpen;
+    var tideSeen = !!f.tideSeen || !!f.drawerOpen;
+    var lampSeen = !!f.lampSeen || !!f.lampPowered || !!f.lampOn;
+    var plaqueSeen = !!f.plaqueSeen || !!f.chestOpen;
+    var calendarSeen = !!f.calendarSeen || !!f.chestOpen;
+    var drawerReady = clockSeen && tideSeen && lampSeen;
+    var chestReady = hasHalfNote && plaqueSeen && calendarSeen;
+    var beamSeen = !!f.lampOn || !!f.doorOpen;
+    var drawerClues = [];
+    if (f.noteTaken) { drawerClues.push(['Desk note', 'one tooth short on every wheel']); }
+    if (clockSeen) { drawerClues.push(['Stopped clock', '02:15 \u2014 the hour is 2']); }
+    if (tideSeen) { drawerClues.push(['Tide chart', 'flood mark 5']); }
+    if (lampSeen) { drawerClues.push(['Lamp plate', 'LAMP No. 7']); }
+    var chestClues = [];
+    if (plaqueSeen) { chestClues.push(['Door plaque', 'EST. 1871 \u2014 the year the tower was raised']); }
+    if (calendarSeen) { chestClues.push(['Calendar', 'December 2026 \u2014 the storm is marked in red']); }
+    if (lampSeen) { chestClues.push(['Lamp stamp', 'REBUILT 1901 \u2014 mended, not raised']); }
+    if (hasHalfNote) { chestClues.push(['Half note', 'count years from the first stone to this storm']); }
+    var doorClues = [];
+    if (hasLog) { doorClues.push(['Keeper\u2019s log', 'Wake the lamp, set the lens, read the door from the lintel down.']); }
+    if (beamSeen) { doorClues.push(['The beam', 'Three digits, written at three heights.']); }
+    var locks = [
+      {
+        id: 'drawer', roman: 'I', name: 'Work drawer', open: !!f.drawerOpen,
+        clues: drawerClues,
+        formula: (f.drawerOpen || (f.noteTaken && drawerReady)) ? toothBack(CODES.drawer) : '',
+        code: f.drawerOpen ? CODES.drawer : null,
+        empty: 'The note on the desk might start this thread.'
+      },
+      {
+        id: 'chest', roman: 'II', name: 'Sea chest', open: !!f.chestOpen,
+        clues: chestClues,
+        formula: (f.chestOpen || chestReady) ? '2026 \u2212 1871' : '',
+        code: f.chestOpen ? CODES.chest : null,
+        empty: hasHalfNote
+          ? 'The half note counts years: find the first stone and this storm.'
+          : 'The sea chest still keeps its half of the secret.'
+      },
+      {
+        id: 'door', roman: 'III', name: 'Last door', open: !!f.doorOpen,
+        clues: doorClues,
+        formula: f.doorOpen
+          ? 'top ' + CODES.door.charAt(0) + ' \u2192 middle ' + CODES.door.charAt(1) + ' \u2192 bottom ' + CODES.door.charAt(2)
+          : (hasLog && beamSeen ? 'read top \u2192 bottom' : ''),
+        code: f.doorOpen ? CODES.door : null,
+        empty: 'The last door has not spoken yet.'
+      }
+    ];
+    var found = [];
+    if (f.noteTaken) { found.push('Desk Note'); }
+    if (f.drawerLooted || hasItem('fuse') || f.lampPowered) { found.push('Fuse'); }
+    if (hasItem('halfnote')) { found.push('Half Note'); }
+    if (f.chestOpen || hasItem('log')) { found.push('Keeper\u2019s Log'); }
+    if (f.chestOpen) { found.push('Lens'); }
+    var openCount = locks.filter(function (lock) { return lock.open; }).length;
+    return {
+      openCount: openCount,
+      locks: locks,
+      found: found,
+      intro: 'Every lock has a reason. Everything the room has told you so far is written here.'
+    };
+  }
+
   LR.PUZZLES = {
     codes: CODES,
     codeHint: codeHint,
@@ -200,6 +273,7 @@
     items: ITEMS,
     icons: ICONS,
     hintsFor: hintsFor,
-    objectiveFor: objectiveFor
+    objectiveFor: objectiveFor,
+    notebookFor: notebookFor
   };
 })();

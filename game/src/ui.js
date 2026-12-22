@@ -1,5 +1,5 @@
 /* The Lamp Room — the player-facing shell: pockets, paper close-ups, hints,
-   the objective line and the victory card. */
+   the keeper's notebook, the objective line and the victory card. */
 (function () {
   'use strict';
 
@@ -44,7 +44,7 @@
     }
 
     function renderInventory() {
-      var slots = Math.max(5, state.inventory.length);
+      var slots = Math.max(3, state.inventory.length);
       var html = '';
       for (var i = 0; i < slots; i++) {
         var id = state.inventory[i];
@@ -173,6 +173,51 @@
       });
     }
 
+    function openNotebook() {
+      var book = LR.PUZZLES.notebookFor(state.flags, state.hasItem);
+      var sections = book.locks.map(function (lock) {
+        var clues = lock.clues.length
+          ? lock.clues.map(function (pair) {
+              return '<li><span>' + esc(pair[0]) + '</span><b>' + esc(pair[1]) + '</b></li>';
+            }).join('')
+          : '<li class="nb-empty">' + esc(lock.empty) + '</li>';
+        var code = lock.code ? LR.PUZZLES.codeSpaced(lock.code) : '\u00b7 \u00b7 \u00b7';
+        return '<section class="nb-lock ' + (lock.open ? 'done' : 'sealed') + '">' +
+          '<div class="nb-lock-head">' +
+            '<span class="nb-roman">' + esc(lock.roman) + '</span>' +
+            '<h3>' + esc(lock.name) + '</h3>' +
+            '<span class="nb-state">' + (lock.open ? 'Open' : 'Locked') + '</span>' +
+          '</div>' +
+          '<ul class="nb-clues">' + clues + '</ul>' +
+          (lock.formula ? '<p class="nb-formula">' + esc(lock.formula) + '</p>' : '') +
+          '<div class="nb-code-row">' +
+            '<span class="nb-code-label">' + (lock.open ? 'Code' : 'Sealed') + '</span>' +
+            '<span class="nb-code">' + code + '</span>' +
+          '</div>' +
+        '</section>';
+      }).join('');
+      var found = book.found.length
+        ? book.found.map(function (name) {
+            return '<span class="nb-item">' + esc(name) + '</span>';
+          }).join('')
+        : '<span class="nb-item empty">Nothing yet</span>';
+      var html =
+        '<article class="paper-card notebook-card" role="dialog" aria-modal="true" aria-label="Keeper\u2019s notebook">' +
+          '<div class="nb-head">' +
+            '<div>' +
+              '<p class="paper-kicker">The keeper\u2019s notebook</p>' +
+              '<h2>Three locks, one chain</h2>' +
+            '</div>' +
+            '<div class="nb-tally"><b>' + book.openCount + '</b><span>of 3 locks open</span></div>' +
+          '</div>' +
+          '<p class="nb-intro">' + esc(book.intro) + '</p>' +
+          '<div class="nb-grid">' + sections + '</div>' +
+          '<div class="nb-items"><span class="nb-items-label">Items found</span>' + found + '</div>' +
+          '<div class="paper-actions"><button class="paper-btn" type="button" data-close>Close the notebook</button></div>' +
+        '</article>';
+      openCard(html);
+    }
+
     function setObjective(html) {
       objectiveEl.innerHTML = html;
     }
@@ -224,6 +269,7 @@
       toast: toast,
       openItem: openItem,
       showHint: showHint,
+      openNotebook: openNotebook,
       setObjective: setObjective,
       startTimer: startTimer,
       stopTimer: stopTimer,

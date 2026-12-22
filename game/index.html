@@ -26,16 +26,26 @@
         <div class="brand">
           <p class="eyebrow">A midnight escape</p>
           <h1>The Lamp Room</h1>
-          <p class="tagline">A storm, a dead lamp, and one keeper.</p>
+          <p class="tagline">A storm, a dead lamp, three locks, one way out.</p>
         </div>
         <div class="hud-actions">
           <div class="timer" id="timer" aria-label="Time elapsed">00:00</div>
           <button class="hud-btn" id="hint-btn" type="button">Hint</button>
+          <button class="hud-btn" id="notes-btn" type="button" title="Keeper's notebook (N)">Notes</button>
           <button class="hud-btn icon" id="sound-btn" type="button" aria-label="Mute sound" title="Sound">Sound on</button>
         </div>
       </header>
 
       <p class="objective" id="objective">The main lamp is dead. Relight it before the ship reaches the rocks.</p>
+
+      <div class="lock-tracker" id="lock-tracker" aria-label="Lock progress">
+        <span class="tracker-count"><b id="locks-open">0</b><i>/3</i></span>
+        <ol>
+          <li data-lock="drawer"><span class="tracker-mark">1</span><span class="tracker-name">Drawer</span><span class="tracker-code" hidden></span></li>
+          <li data-lock="chest"><span class="tracker-mark">2</span><span class="tracker-name">Sea chest</span><span class="tracker-code" hidden></span></li>
+          <li data-lock="door"><span class="tracker-mark">3</span><span class="tracker-name">Door</span><span class="tracker-code" hidden></span></li>
+        </ol>
+      </div>
 
       <div class="inventory-wrap">
         <p class="inventory-label">Pockets</p>
@@ -83,6 +93,7 @@
           <h2>The light is kept.</h2>
           <p class="win-text">The beam reaches the water. Out past the rocks, the ship answers with a lantern of its own.</p>
           <div class="win-stats">
+            <span><b>3</b> locks</span>
             <span><b id="win-time">00:00</b> time</span>
             <span><b id="win-hints">0</b> hints</span>
           </div>

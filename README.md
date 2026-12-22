@@ -38,10 +38,16 @@ then click the great lamp to seat it. The Hint button stays quiet while you are 
 progress; once the room has been still for about 45 seconds it wakes and offers progress-aware
 nudges, including the exact code if you ask again.
 
+The row of three pills at the top is the lock tracker: it names the next lock and fills in each
+opened lock's code. The **Notes** button opens the keeper's notebook, which records every clue you
+have actually examined, the arithmetic for a lock once its clue inputs are found, and the codes
+you have opened. It starts almost empty and fills as you look around.
+
 Keyboard: digits type into an open keypad or dial, `Enter` submits, `Backspace` deletes the last digit in a keypad,
 arrow keys turn the combination dial, `Escape` closes a panel. The dial wheels also turn by
 dragging, by the arrow buttons, or with the mouse wheel; a wrong code shakes the panel. All
-hotspots are focusable and respond to `Enter` or `Space` as well as the mouse.
+hotspots are focusable and respond to `Enter` or `Space` as well as the mouse. `N` opens the
+notebook; `Escape` closes cards and panels.
 
 ## Hand-in
 
@@ -53,8 +59,9 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
 The four screenshots under `screenshots/` are real Chromium renders of the game at four states:
-the lit room with the beam on the door and the unlocked sea chest, the drawer keypad, the chest
-dial, and the victory screen.
+the lit room with the beam on the door, the unlocked sea chest and the lock tracker, the keeper's
+notebook with all three clue chains laid out, the chest combination dial set to 1-5-5, and the
+victory screen.
 
 ## Originality
 

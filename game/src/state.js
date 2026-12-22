@@ -11,6 +11,11 @@
       selected: null,
       flags: {
         noteTaken: false,
+        clockSeen: false,
+        tideSeen: false,
+        plaqueSeen: false,
+        calendarSeen: false,
+        lampSeen: false,
         drawerOpen: false,
         drawerLooted: false,
         chestOpen: false,
