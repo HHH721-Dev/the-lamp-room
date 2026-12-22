@@ -66,7 +66,7 @@
     },
 
     clock: function () {
-      ui.toast('The clock stopped at 02:47. The hour hand is frozen on two.');
+      ui.toast('The clock stopped in the storm. The hour hand hangs just past two.');
     },
 
     tide: function () {
@@ -94,7 +94,7 @@
         if (state.isSelected('lens')) {
           ui.toast('The lamp is cold. It needs power before the lens.');
         } else {
-          ui.toast('The great lamp is cold and dark. Its lens socket is empty. A brass plate reads LAMP No. 7.');
+          ui.toast('The great lamp is cold and dark. Its lens socket is empty. A brass plate reads LAMP No. 7; below it, a smaller stamp: REBUILT 1901.');
         }
         return;
       }
@@ -129,13 +129,13 @@
       LR.Locks.openKeypad({
         kicker: 'Lock I \u00b7 the work drawer',
         title: 'Drawer Keypad',
-        note: 'Three digits. The desk note names what to look for.',
+        note: 'Three digits. The desk note names what to look for \u2014 and what each wheel takes off.',
         length: 3,
         onSubmit: function (value) {
           if (value === LR.PUZZLES.codes.drawer) {
             return { ok: true, message: 'The bolt slides back.' };
           }
-          return { ok: false, message: 'The drawer stays shut. Read the note again.' };
+          return { ok: false, message: 'The drawer stays shut. Read the note again \u2014 every wheel is one tooth short.' };
         },
         onSolved: function () {
           state.setFlag('drawerOpen', true);
@@ -163,12 +163,12 @@
       LR.Locks.openDial({
         kicker: 'Lock II \u00b7 the sea chest',
         title: 'Combination Chest',
-        note: 'Three brass wheels. The half note counts years, not minutes.',
+        note: 'Three brass wheels. The half note counts years \u2014 from the first stone to this storm.',
         onSubmit: function (value) {
           if (value === LR.PUZZLES.codes.chest) {
             return { ok: true, message: 'The wheels drop with a clunk.' };
           }
-          return { ok: false, message: 'The lid does not move. Try the years again.' };
+          return { ok: false, message: 'The lid does not move. The first stone is the plaque, not the rebuild stamp.' };
         },
         onSolved: function () {
           state.setFlag('chestOpen', true);
@@ -238,7 +238,7 @@
       LR.Locks.openKeypad({
         kicker: 'Lock III \u00b7 the last door',
         title: 'Door Keypad',
-        note: 'Three digits, written in light on the door.',
+        note: 'Three digits, written in light on the door. The keeper\u2019s log says how to read them.',
         length: 3,
         onChange: function (value) {
           var shown = value.padEnd(3, '\u00b7').split('').join(' ');
@@ -248,7 +248,7 @@
           if (value === LR.PUZZLES.codes.door) {
             return { ok: true, message: 'The lock releases.' };
           }
-          return { ok: false, message: 'The door holds. Read what the beam wrote.' };
+          return { ok: false, message: 'The door holds. Read the beam from the lintel down.' };
         },
         onSolved: function () {
           state.setFlag('doorOpen', true);

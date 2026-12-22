@@ -6,7 +6,7 @@
   var LR = window.LampRoom = window.LampRoom || {};
 
   var CODES = {
-    drawer: '257',
+    drawer: '146',
     chest: '155',
     door: '419'
   };
@@ -61,7 +61,8 @@
       title: 'A note in the keeper\u2019s hand',
       paragraphs: [
         'DRAWER \u2014',
-        'the dead hour, the flood mark, the lamp\u2019s number.'
+        'the dead hour, the flood mark, the lamp\u2019s number.',
+        'Every wheel is one tooth short: turn each number back by one.'
       ],
       footnote: 'The minute hand lies when the power dies.',
       icon: ICONS.note,
@@ -73,9 +74,9 @@
       kicker: 'Torn from a letter',
       title: 'The other half of a thought',
       paragraphs: [
-        '\u2026 not the year they raised me.',
-        'The chest wants the years I have burned.',
-        'Count from the plaque to this storm.'
+        '\u2026 not the year they raised me, nor the year they mended me.',
+        'The chest wants the years this light has burned.',
+        'Count from the first stone to this storm.'
       ],
       footnote: 'Three wheels. Three digits. Nothing about the minute.',
       icon: ICONS.halfnote,
@@ -115,7 +116,7 @@
       title: 'The keeper\u2019s last entry',
       paragraphs: [
         '"The light keeps what the dark hides."',
-        'The lamp is blind without its eye. Wake the lamp, set the lens, then read the door.'
+        'The lamp is blind without its eye. Wake the lamp, set the lens, then read the door \u2014 from the lintel down.'
       ],
       footnote: 'The ink is still tacky. Whoever wrote this left in a hurry.',
       icon: ICONS.log,
@@ -128,26 +129,26 @@
       if (!f.noteTaken) {
         return [
           'Something pale is lying on the work desk, catching the desk lamp.',
-          'Read the folded note on the desk. It names the three things the drawer wants.'
+          'Read the folded note on the desk. It names what the drawer wants \u2014 and what its wheels take off.'
         ];
       }
       return [
-        'The note asks for the dead hour, the flood mark, and the lamp\u2019s number.',
-        'The clock stopped at 02:47 \u2014 use the hour, not the minute. The tide chart circles a flood mark. The brass plate on the great lamp carries a number.',
-          'Drawer code: ' + codeHint(CODES.drawer) + '.'
-        ];
+        'The note asks for the dead hour, the flood mark, and the lamp\u2019s number \u2014 each turned back by one.',
+        'The clock stopped at 02:15 \u2014 take the hour, 2. The tide chart circles the flood mark 5. The lamp plate reads LAMP No. 7. One tooth short on each wheel: ' + CODES.drawer.split('').join(', ') + '.',
+        'Drawer code: ' + codeHint(CODES.drawer) + '.'
+      ];
     }
     if (!f.chestOpen) {
       if (!hasItem('halfnote')) {
         return [
           'The drawer is open. Look inside it.',
           'Click the ceramic fuse and the torn half note in the open drawer to pocket them.',
-          'Take the half note from the drawer; the chest wants the years between the plaque and the calendar.'
+          'Take the half note from the drawer; the chest wants the years between the first stone and this storm.'
         ];
       }
       return [
-        'The half note says: not the year they raised me, but the years I have burned.',
-        'The plaque above the door reads EST. 1871. The calendar on the wall is turned to December 2026. Subtract.',
+        'The half note says: not the year they raised me, nor the year they mended me. Count the years the light has burned, from the first stone to this storm.',
+        'The plaque above the door reads EST. 1871 \u2014 the first stone. The small stamp on the lamp reads REBUILT 1901 \u2014 mended, not raised. The calendar says 2026. Subtract 2026 \u2212 1871.',
         'Chest combination: ' + codeHint(CODES.chest) + '.'
       ];
     }
@@ -174,9 +175,9 @@
     }
     if (!f.doorOpen) {
       return [
-        'The keeper\u2019s log says the light keeps what the dark hides.',
-        'With the lamp burning, look at the door. Three numbers glow in the beam.',
-        'Door code: ' + codeHint(CODES.door) + '.'
+        'The keeper\u2019s log says the light keeps what the dark hides \u2014 and how to read what it writes.',
+        'With the lamp burning, look at the door. Three digits glow at different heights. Read them from the lintel down, top to bottom.',
+        'Top digit ' + CODES.door.charAt(0) + ', middle ' + CODES.door.charAt(1) + ', bottom ' + CODES.door.charAt(2) + ' \u2014 door code: ' + codeHint(CODES.door) + '.'
       ];
     }
     return ['The light is kept. The ship is safe.'];
@@ -184,11 +185,11 @@
 
   function objectiveFor(flags) {
     if (flags.doorOpen) { return 'The door is open. The light is kept.'; }
-    if (flags.lampOn) { return 'The beam writes <strong>three numbers</strong> on the door. Read them.'; }
+    if (flags.lampOn) { return 'The beam writes <strong>three numbers</strong> on the door. Read them <strong>top to bottom</strong>.'; }
     if (flags.lampPowered) { return 'The lamp burns dimly. It needs its <strong>lens</strong>.'; }
     if (flags.chestOpen) { return 'A lens and a log. Power the lamp, then fit its <strong>eye</strong>.'; }
-    if (flags.drawerOpen) { return 'Half a note and a fuse. The chest listens to <strong>years</strong>.'; }
-    if (flags.noteTaken) { return 'The note names the <strong>dead hour</strong>, the <strong>flood mark</strong>, and the <strong>lamp\u2019s number</strong>.'; }
+    if (flags.drawerOpen) { return 'Half a note and a fuse. The chest counts <strong>years from the first stone</strong>.'; }
+    if (flags.noteTaken) { return 'The note names <strong>three numbers</strong> \u2014 then one tooth back on each wheel.'; }
     return 'The main lamp is dead. Relight it before the ship reaches the rocks.';
   }
 

@@ -137,7 +137,7 @@
 
   function clockGroup() {
     return '' +
-      '<g class="obj" data-action="clock" tabindex="0" role="button" aria-label="A stopped wall clock, frozen at 02:47">' +
+      '<g class="obj" data-action="clock" tabindex="0" role="button" aria-label="A stopped wall clock, frozen at 02:15">' +
       '<circle cx="122" cy="190" r="80" fill="#160e0a" opacity=".55"/>' +
       '<circle cx="122" cy="190" r="77" fill="url(#woodFront)" stroke="#4a3018" stroke-width="5"/>' +
       '<circle cx="122" cy="190" r="68" fill="url(#paperGrad)" stroke="#8a6a3a" stroke-width="3"/>' +
@@ -146,12 +146,12 @@
       '<text x="170" y="197" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#4a3825">3</text>' +
       '<text x="122" y="242" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#4a3825">6</text>' +
       '<text x="74" y="197" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#4a3825">9</text>' +
-      '<line x1="122" y1="190" x2="122" y2="142" stroke="#2d2115" stroke-width="3.2" stroke-linecap="round" transform="rotate(282 122 190)"/>' +
-      '<line x1="122" y1="190" x2="122" y2="158" stroke="#2d2115" stroke-width="5" stroke-linecap="round" transform="rotate(83.5 122 190)"/>' +
+      '<line x1="122" y1="190" x2="122" y2="142" stroke="#2d2115" stroke-width="3.2" stroke-linecap="round" transform="rotate(90 122 190)"/>' +
+      '<line x1="122" y1="190" x2="122" y2="158" stroke="#2d2115" stroke-width="5" stroke-linecap="round" transform="rotate(67.5 122 190)"/>' +
       '<circle cx="122" cy="190" r="4.5" fill="#6d4c21"/>' +
       '<path d="M104 152 l10 16 l-4 13" fill="none" stroke="#7a613f" stroke-width="1" opacity=".7"/>' +
       '<rect x="68" y="276" width="108" height="21" rx="3" fill="url(#brass)" stroke="#4c3112" stroke-width="1.4"/>' +
-      '<text x="122" y="290.5" text-anchor="middle" font-family="Courier New, monospace" font-size="8.4" letter-spacing="1.2" fill="#2c1d0d">STOPPED 02:47</text>' +
+      '<text x="122" y="290.5" text-anchor="middle" font-family="Courier New, monospace" font-size="8.4" letter-spacing="2.4" fill="#2c1d0d">STOPPED</text>' +
       '<circle class="glint" cx="166" cy="284" r="2" fill="#ffe6ad"/>' +
       '</g>';
   }
@@ -280,7 +280,7 @@
       '<path d="M898 432 L898 330" stroke="#6f4a1c" stroke-width="10" stroke-linecap="round"/>' +
       '<path d="M803 432 L881 432" stroke="#c49a52" stroke-width="1" opacity=".4"/>' +
       '</g>' +
-      '<g class="obj" data-action="lamp" tabindex="0" role="button" aria-label="The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7">' +
+      '<g class="obj" data-action="lamp" tabindex="0" role="button" aria-label="The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7 and a smaller stamp reading Rebuilt 1901">' +
       '<circle class="lamp-glow" cx="842" cy="252" r="184" fill="url(#lampGlow)"/>' +
       '<circle cx="842" cy="252" r="112" fill="#1a120b" stroke="#4c3112" stroke-width="6"/>' +
       '<circle cx="842" cy="252" r="103" fill="url(#brass)" stroke="#2b1b0c" stroke-width="2"/>' +
@@ -301,6 +301,8 @@
       '<circle class="lamp-core" cx="842" cy="252" r="14" fill="#fffbdc"/>' +
       '<circle cx="842" cy="252" r="106" fill="none" stroke="#c49a52" stroke-width="2" stroke-dasharray="4 8" opacity=".45"/>' +
       rivets(842, 252, 106, 16, 2.4, '#b98638') +
+      '<rect x="814" y="386" width="56" height="15" rx="2" fill="url(#brassDark)" stroke="#3d2810" stroke-width="1"/>' +
+      '<text x="842" y="396.5" text-anchor="middle" font-family="Courier New, monospace" font-size="6.2" letter-spacing="0.4" fill="#f0d291">REBUILT 1901</text>' +
       '<rect x="786" y="426" width="112" height="23" rx="3" fill="url(#brass)" stroke="#3d2810" stroke-width="1.3"/>' +
       '<text x="842" y="441.5" text-anchor="middle" font-family="Courier New, monospace" font-size="8.6" letter-spacing="1.4" fill="#2c1d0d">LAMP No. 7</text>' +
       '<circle class="glint" cx="912" cy="186" r="2.2" fill="#ffe6ad"/>' +
@@ -407,8 +409,9 @@
       '<circle class="glint" cx="1260" cy="340" r="2" fill="#ffe6ad"/>' +
       '</g>' +
       '<g class="door-code" aria-hidden="true" filter="url(#softGlow)">' +
-      '<text x="1194" y="302" text-anchor="middle" font-family="Courier New, monospace" font-size="27" letter-spacing="7" fill="#ffe0a0">' +
-        LR.PUZZLES.codeSpaced(LR.PUZZLES.codes.door) + '</text>' +
+      '<text x="1238" y="252" text-anchor="middle" font-family="Courier New, monospace" font-size="23" fill="#ffe0a0">' + LR.PUZZLES.codes.door.charAt(0) + '</text>' +
+      '<text x="1160" y="283" text-anchor="middle" font-family="Courier New, monospace" font-size="23" fill="#ffe0a0">' + LR.PUZZLES.codes.door.charAt(1) + '</text>' +
+      '<text x="1224" y="314" text-anchor="middle" font-family="Courier New, monospace" font-size="23" fill="#ffe0a0">' + LR.PUZZLES.codes.door.charAt(2) + '</text>' +
       '</g>' +
       '<rect class="obj door-hit" data-action="door" tabindex="0" role="button" aria-label="The last door, with a keypad" x="1110" y="92" width="160" height="508" fill="transparent"/>' +
       '<g class="obj" data-action="plaque" tabindex="0" role="button" aria-label="Brass plaque reading EST. 1871">' +
@@ -468,7 +471,7 @@
       if (refs.lamp) {
         refs.lamp.setAttribute('aria-label', on
           ? 'The great lighthouse lamp, blazing, its beam falling on the door'
-          : 'The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7');
+          : 'The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7 and a stamp reading Rebuilt 1901');
       }
     }
 
@@ -478,7 +481,7 @@
       if (refs.lamp && !(stage && stage.classList.contains('lit'))) {
         refs.lamp.setAttribute('aria-label', on
           ? 'The great lighthouse lamp, burning dimly without its lens'
-          : 'The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7');
+          : 'The great lighthouse lamp, cold and dark, its lens socket empty, with a brass plate reading Lamp No. 7 and a stamp reading Rebuilt 1901');
       }
     }
 

@@ -25,8 +25,12 @@ One room in a single frame, with three locks chained together:
 3. The lamp and the last door. The fuse powers the lamp dimly; the lens must then be seated in
    the great lamp before the beam sharpens and writes the door code in light.
 
-Clues are in plain sight: a note on the desk, a stopped clock, a pinned tide table, a calendar,
-a brass plaque, the lamp's own number, and whatever the focused beam writes on the door.
+Clues are in plain sight, and each lock asks for one more step than a plain reading. The desk
+note names the dead hour, the flood mark and the lamp's number, then asks you to turn each one
+back by a tooth; the clock plaque only says STOPPED, so the hour comes from the hands. The half
+note counts years from the first stone (the 1871 plaque) to this storm (the 2026 calendar), and
+the smaller REBUILT 1901 stamp on the lamp is a decoy. The focused beam writes three digits at
+different heights on the door; the keeper's log tells you to read them from the lintel down.
 
 You carry what you find in the pockets along the bottom of the screen. Click an object to examine
 it, click the fuse to hold it, then click the breaker box to use it; click the lens to hold it,
