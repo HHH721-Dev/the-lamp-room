@@ -210,6 +210,7 @@
       state.setFlag('lampPowered', true);
       scene.setLampPowered(true);
       scene.setDoorDisplay('\u00b7 \u00b7 \u00b7', false);
+      LR.Audio.play('switch');
       LR.Audio.play('power');
       ui.toast('The fuse snaps in. The great lamp hums and glows, but its light is thin and scattered.');
       refreshObjective();

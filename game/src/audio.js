@@ -53,14 +53,60 @@
     var high = ctx.createBiquadFilter();
     high.type = 'highpass';
     high.frequency.value = 160;
-    var gain = ctx.createGain();
-    gain.gain.value = 0.055;
+    var washGain = ctx.createGain();
+    washGain.gain.value = 0.06;
+    var washGust = ctx.createGain();
+    washGust.gain.value = 1;
     source.connect(low);
     low.connect(high);
-    high.connect(gain);
-    gain.connect(master);
+    high.connect(washGain);
+    washGain.connect(washGust);
+    washGust.connect(master);
     source.start();
-    ambience = { source: source, gain: gain, low: low };
+
+    var lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.07;
+    var lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.22;
+    lfo.connect(lfoGain);
+    lfoGain.connect(washGust.gain);
+    lfo.start();
+
+    var glassSource = ctx.createBufferSource();
+    glassSource.buffer = noise;
+    glassSource.loop = true;
+    var glassBand = ctx.createBiquadFilter();
+    glassBand.type = 'bandpass';
+    glassBand.frequency.value = 2300;
+    glassBand.Q.value = 0.55;
+    var glassGain = ctx.createGain();
+    glassGain.gain.value = 0.014;
+    var glassGust = ctx.createGain();
+    glassGust.gain.value = 1;
+    glassSource.connect(glassBand);
+    glassBand.connect(glassGain);
+    glassGain.connect(glassGust);
+    glassGust.connect(master);
+    glassSource.start(0, 0.7);
+
+    var glassLfo = ctx.createOscillator();
+    glassLfo.type = 'sine';
+    glassLfo.frequency.value = 0.11;
+    var glassLfoGain = ctx.createGain();
+    glassLfoGain.gain.value = 0.32;
+    glassLfo.connect(glassLfoGain);
+    glassLfoGain.connect(glassGust.gain);
+    glassLfo.start();
+
+    ambience = {
+      source: source,
+      washGain: washGain,
+      glassGain: glassGain,
+      low: low,
+      lfo: lfo,
+      glassLfo: glassLfo
+    };
   }
 
   function tone(freq, duration, options) {
@@ -167,10 +213,17 @@
       chime([392, 523.25, 659.25], 0.13, 0.07);
       tone(62, 0.9, { type: 'sine', gain: 0.08, delay: 0.1 });
     },
+    switch: function () {
+      burst(0.14, 2600, 0.07, 0);
+      tone(180, 0.06, { type: 'square', gain: 0.07 });
+      tone(74, 0.22, { type: 'sine', gain: 0.09, delay: 0.04 });
+    },
     door: function () {
+      tone(260, 0.06, { type: 'square', gain: 0.05 });
       tone(90, 0.9, { type: 'sawtooth', gain: 0.06, to: 48 });
-      burst(0.8, 420, 0.08, 0.2);
+      burst(0.8, 420, 0.08, 0.12);
       tone(58, 0.6, { type: 'sine', gain: 0.12, delay: 0.55 });
+      burst(1.2, 700, 0.035, 0.35);
     },
     win: function () {
       chime([392, 523.25, 659.25, 783.99, 1046.5], 0.16, 0.09);
@@ -195,7 +248,8 @@
       master.gain.linearRampToValueAtTime(muted ? 0 : 0.58, ctx.currentTime + 0.15);
     }
     if (ambience) {
-      ambience.gain.gain.linearRampToValueAtTime(muted ? 0 : 0.055, ctx.currentTime + 0.15);
+      ambience.washGain.gain.linearRampToValueAtTime(muted ? 0 : 0.06, ctx.currentTime + 0.15);
+      ambience.glassGain.gain.linearRampToValueAtTime(muted ? 0 : 0.014, ctx.currentTime + 0.15);
     }
   }
 

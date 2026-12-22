@@ -221,8 +221,8 @@ button { font: inherit; color: inherit; }
 }
 
 #stage.drawer-open .drawer-front {
-  transform: translateY(30px) scaleY(.28);
-  opacity: .22;
+  transform: translateY(32px) scaleY(.26);
+  opacity: .25;
   pointer-events: none;
 }
 
@@ -230,10 +230,18 @@ button { font: inherit; color: inherit; }
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .45s ease .12s;
+  transform: translateY(-5px);
+  transform-box: fill-box;
+  transform-origin: center top;
+  transition: opacity .45s ease .12s, transform .45s ease .12s;
 }
 
-#stage.drawer-open .drawer-inside { opacity: 1; visibility: visible; pointer-events: auto; }
+#stage.drawer-open .drawer-inside {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
 
 .drawer-item {
   transition: opacity .3s ease, transform .3s ease;
@@ -1017,6 +1025,47 @@ button { font: inherit; color: inherit; }
   width: 640px;
   text-align: center;
   animation: winRise .85s cubic-bezier(.2, .8, .2, 1);
+}
+
+.win-scene {
+  display: block;
+  width: 440px;
+  max-width: 100%;
+  height: auto;
+  margin: -8px auto 10px;
+  overflow: visible;
+}
+
+.win-sweep { animation: winSweep 4.2s ease-in-out infinite alternate; }
+
+@keyframes winSweep {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+.win-lantern-glow {
+  animation: winLanternGlow 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes winLanternGlow {
+  0%, 100% { opacity: .55; transform: scale(.82); }
+  50% { opacity: 1; transform: scale(1.14); }
+}
+
+.win-lantern { animation: winLantern 2.2s ease-in-out infinite; }
+
+@keyframes winLantern {
+  0%, 100% { opacity: .65; }
+  50% { opacity: 1; }
+}
+
+.win-ship { animation: winShipBob 4s ease-in-out infinite; }
+
+@keyframes winShipBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
 }
 
 @keyframes winRise {

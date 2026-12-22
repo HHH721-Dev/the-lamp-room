@@ -76,6 +76,8 @@
       '<stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".65" stop-color="#ffc265" stop-opacity=".18"/><stop offset="1" stop-color="#ffc265" stop-opacity="0"/></linearGradient>' +
       '<linearGradient id="doorLight" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="#fff4cf"/><stop offset=".55" stop-color="#ffd27c"/><stop offset="1" stop-color="#b97422"/></linearGradient>' +
+      '<linearGradient id="drawerLining" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#160d08"/><stop offset=".34" stop-color="#3d1d14"/><stop offset="1" stop-color="#25100c"/></linearGradient>' +
       '<filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">' +
       '<feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '<filter id="wideGlow" x="-120%" y="-120%" width="340%" height="340%">' +
@@ -211,9 +213,12 @@
       '</g>' +
       '<g class="obj drawer-hit" data-action="drawer" tabindex="0" role="button" aria-label="Work desk drawer with a brass keypad">' +
       '<g class="drawer-inside">' +
-      '<rect x="132" y="495" width="194" height="72" rx="1" fill="#080605" stroke="#21140c" stroke-width="2"/>' +
-      '<rect x="136" y="499" width="186" height="64" fill="#0b0806"/>' +
-      '<path d="M140 558 L318 558" stroke="#2d1d12" stroke-width="2" opacity=".7"/>' +
+      '<rect x="132" y="495" width="194" height="72" rx="1" fill="#160c08" stroke="#4a3018" stroke-width="2"/>' +
+      '<rect x="136" y="499" width="186" height="64" fill="url(#drawerLining)"/>' +
+      '<path d="M136 499 H322 V515 Q230 524 136 515 Z" fill="#0a0604" opacity=".58"/>' +
+      '<rect x="142" y="505" width="174" height="52" rx="2" fill="none" stroke="#8c5a30" stroke-width="1" opacity=".35"/>' +
+      '<path d="M144 554 H314" stroke="#7a4a2c" stroke-width="1" opacity=".45"/>' +
+      '<path d="M144 557 H314" stroke="#120b07" stroke-width="1.5" opacity=".55"/>' +
       '<g class="obj drawer-item" id="drawer-fuse" data-action="drawer-fuse" tabindex="0" role="button" aria-label="A ceramic fuse in the drawer">' +
       '<rect x="166" y="514" width="13" height="30" rx="2" fill="#b98a3f" stroke="#5c3d18" stroke-width="1"/>' +
       '<rect x="179" y="510" width="34" height="38" rx="3" fill="#ded0b2" stroke="#8f7a58" stroke-width="1.3"/>' +
