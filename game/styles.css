@@ -273,17 +273,35 @@ button { font: inherit; color: inherit; }
 
 .beam { pointer-events: none; }
 
+.beam-out { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+.ship-window { animation: shipWindowBob 5.5s ease-in-out infinite; }
+.ship-lantern-glow { opacity: .6; transition: opacity 1.2s ease; }
+.ship-lantern-core { animation: shipLanternPulse 2.6s ease-in-out infinite; }
+
 #stage.powered .lamp-core { opacity: .3; }
 #stage.powered .lamp-glow { opacity: .26; }
 #stage.powered .beam { opacity: 0; }
+#stage.powered .beam-out { opacity: .14; }
 
 #stage.lit .lamp-core { opacity: 1; }
 #stage.lit .lamp-glow { opacity: .9; }
 #stage.lit .beam { opacity: .9; animation: beamBreathe 6s ease-in-out infinite; }
+#stage.lit .beam-out { opacity: .7; animation: beamBreathe 6s ease-in-out infinite; }
+#stage.lit .ship-lantern-glow { opacity: 1; }
 
 @keyframes beamBreathe {
   0%, 100% { opacity: .82; }
   50% { opacity: .96; }
+}
+
+@keyframes shipWindowBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.2px); }
+}
+
+@keyframes shipLanternPulse {
+  0%, 100% { opacity: .6; }
+  50% { opacity: 1; }
 }
 
 .door-code {
@@ -1311,7 +1329,7 @@ button { font: inherit; color: inherit; }
   place-items: center;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 62%, rgba(255, 185, 82, .26), transparent 34%),
+    radial-gradient(ellipse at 50% 58%, rgba(255, 190, 90, .34), transparent 42%),
     radial-gradient(ellipse at 50% 50%, rgba(8, 14, 15, .72), rgba(2, 5, 6, .94) 76%);
   animation: winFade .9s ease-out;
 }
@@ -1348,11 +1366,12 @@ button { font: inherit; color: inherit; }
 
 .win-scene {
   display: block;
-  width: 440px;
+  width: 470px;
   max-width: 100%;
   height: auto;
   margin: -8px auto 10px;
   overflow: visible;
+  filter: drop-shadow(0 0 16px rgba(255, 190, 90, .24));
 }
 
 .win-sweep { animation: winSweep 4.2s ease-in-out infinite alternate; }

@@ -74,6 +74,10 @@
       '<stop offset="0" stop-color="#ffd27c" stop-opacity=".5"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".22"/><stop offset="1" stop-color="#ff9b2f" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">' +
       '<stop offset="0" stop-color="#ffd88a" stop-opacity=".62"/><stop offset=".65" stop-color="#ffc265" stop-opacity=".24"/><stop offset="1" stop-color="#ffc265" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="beamOutGrad" x1="1" y1="0" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="#ffe2a2" stop-opacity=".48"/><stop offset=".55" stop-color="#ffd27c" stop-opacity=".2"/><stop offset="1" stop-color="#ffc265" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="shipGlow" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#fff2c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd27c" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="doorLight" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="#fff4cf"/><stop offset=".55" stop-color="#ffd27c"/><stop offset="1" stop-color="#b97422"/></linearGradient>' +
       '<linearGradient id="drawerLining" x1="0" y1="0" x2="0" y2="1">' +
@@ -115,10 +119,22 @@
       '<path d="M499 252 Q550 244 604 254 T710 250 T782 258" fill="none" stroke="#2f5d5e" stroke-width="1.4" opacity=".55"/>' +
       '<path d="M499 280 Q560 270 620 282 T730 276 T782 286" fill="none" stroke="#254f52" stroke-width="1.6" opacity=".5"/>' +
       '<path d="M499 312 Q548 302 606 314 T708 308 T782 318" fill="none" stroke="#1d4145" stroke-width="1.8" opacity=".5"/>' +
-      '<path d="M700 225 l8 0 l6 9 l-15 0 z" fill="#0a1719" opacity=".95"/>' +
-      '<path d="M712 225 l0 -18" stroke="#0a1719" stroke-width="1.6"/>' +
-      '<path d="M712 207 l10 5 l-10 4 z" fill="#142729" opacity=".9"/>' +
-      '<circle cx="718" cy="226" r="1.1" fill="#ffd58a" opacity=".55"/>' +
+      '<path d="M524 312 l12 -9 l16 9 z" fill="#071114" opacity=".9"/>' +
+      '<path d="M548 317 l9 -7 l13 7 z" fill="#071114" opacity=".85"/>' +
+      '<g class="ship-window" aria-hidden="true">' +
+      '<path d="M538 266 L630 266 L615 284 L551 284 Z" fill="#071214" stroke="#193235" stroke-width="1.2"/>' +
+      '<path d="M546 266 Q584 258 618 266 L630 266 L630 262 L546 262 Z" fill="#0a1719" opacity=".9"/>' +
+      '<rect x="572" y="238" width="26" height="18" rx="1" fill="#0a181a" stroke="#1d3538" stroke-width="1"/>' +
+      '<rect x="577" y="243" width="4" height="5" fill="#ffd88a" opacity=".7"/>' +
+      '<rect x="585" y="243" width="4" height="5" fill="#ffd88a" opacity=".35"/>' +
+      '<line x1="606" y1="264" x2="606" y2="198" stroke="#071214" stroke-width="2.2"/>' +
+      '<path d="M606 202 L604 252 L566 260 Z" fill="#0b1b1d" opacity=".95"/>' +
+      '<path d="M609 210 L609 252 L632 260 Z" fill="#091719" opacity=".9"/>' +
+      '<path d="M608 196 L624 199 L608 204 Z" fill="#132629" opacity=".9"/>' +
+      '<circle class="ship-lantern-glow" cx="606" cy="194" r="13" fill="url(#shipGlow)"/>' +
+      '<circle class="ship-lantern-core" cx="606" cy="194" r="2.4" fill="#ffd27c"/>' +
+      '</g>' +
+      '<polygon class="beam-out" points="800,242 510,192 510,286 800,270" fill="url(#beamOutGrad)" style="mix-blend-mode:screen" aria-hidden="true"/>' +
       '<path d="M520 92 Q580 70 630 86" fill="none" stroke="#9fd0cf" stroke-width="1" opacity=".12"/>' +
       '<path d="M700 110 Q744 128 770 170" fill="none" stroke="#9fd0cf" stroke-width="1.2" opacity=".1"/>' +
       '<circle cx="588" cy="118" r="16" fill="#d7eef0" opacity=".03"/>' +

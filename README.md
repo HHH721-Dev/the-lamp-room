@@ -59,9 +59,9 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
 The four screenshots under `screenshots/` are real Chromium renders of the game at four states:
-the lit room with the beam on the door, the unlocked sea chest and the lock tracker, the keeper's
-notebook with all three clue chains laid out, the chest combination dial set to 1-5-5, and the
-victory screen.
+the lit room with the beam on the door and the passing ship visible through the storm window,
+the keeper's notebook with all three clue chains laid out, the chest combination dial set to
+1-5-5, and the victory screen where the ship answers with a lantern of its own.
 
 ## Originality
 
